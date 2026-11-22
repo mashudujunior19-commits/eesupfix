@@ -61,6 +61,17 @@ class PoolOrderViewBloc extends Bloc<PoolOrderViewEvent, PoolOrderViewState> {
         (_) => emit(PoolOrderViewCurrentState(event.order)),
       );
     });
+    on<PoolOrderClosed>((event, emit) async {
+      final res = await _repository.closePoolOrder(event.order.id);
+      res.fold(
+        // Refused by the database: the order stays open and the admin is
+        // told why.
+        (l) => emit(PoolOrderViewCurrentState(event.order, error: l.message)),
+        (_) => emit(PoolOrderViewCurrentState(
+          event.order.copyWith(status: 'Closed', closesAt: DateTime.now()),
+        )),
+      );
+    });
     on<FetchEESUpoolSettings>((event, emit) async {
       emit(PoolOrderViewLoading());
       final result = await _repository.fetchEESUpoolSettings();

@@ -595,6 +595,21 @@ class EESUpoolSupabaseImp implements EESUpoolDataSource {
   }
 
   @override
+  Future<Set<String>> fetchRoleIneligibleMemberIds(int poolId) async {
+    final res = await client
+        .schema('communities')
+        .rpc('get_role_ineligible_members', params: {'_eesupool_id': poolId});
+    return (res as List? ?? const []).map((e) => '$e').toSet();
+  }
+
+  @override
+  Future<void> closePoolOrder(int orderId) async {
+    await client
+        .schema('communities')
+        .rpc('close_pool_order', params: {'_order_id': orderId});
+  }
+
+  @override
   Future<bool> updateEESUpoolOrder(EESUpoolOrder order) async {
     // Receivers and their roles are owned by addOrderReceiver /
     // removeOrderReceiver / updateOrderReceiverRoles. Leaving them out here stops a stale copy

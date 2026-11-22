@@ -2,6 +2,7 @@ import 'package:bootstrap_icons/bootstrap_icons.dart';
 import 'package:data/eesupools/models/eesupool.dart';
 import 'package:data/eesupools/models/eesupool_member.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/core/widgets/verified_badge.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_iconly/flutter_iconly.dart';
 import 'package:ui/src/core/extensions/bottom_sheet_context_ext.dart';
@@ -88,6 +89,14 @@ class MemberCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (showsCorporateVerifiedBadge(
+                isCorporate: member.asBusiness,
+                isVerified: member.isVerified,
+              ))
+                const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: VerifiedBadge(size: 16),
+                ),
               const SizedBox(width: 10),
               if (member.isCensored && pool.role == EESUpoolMemberRole.admin)
                 const Tooltip(

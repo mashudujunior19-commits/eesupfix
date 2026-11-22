@@ -212,6 +212,14 @@ abstract class EESUpoolDataSource {
   Future<List<EESUpoolOrder>> fetchUserOpenEESUpoolOrders(String userId);
   Future<bool> createEESUpoolOrder(EESUpoolOrder order);
   Future<bool> updateEESUpoolOrder(EESUpoolOrder order);
+
+  /// Closes an open KasiPool order through the validated database call.
+  /// Throws when the database refuses (below the minimum, not an admin).
+  Future<void> closePoolOrder(int orderId);
+
+  /// Ids of the pool's members who cannot be given a role (corporates that
+  /// are not Kasi Lift organisations).
+  Future<Set<String>> fetchRoleIneligibleMemberIds(int poolId);
   Future<EESUpoolSettings?> getEesupoolSettings(String userId);
   Future<bool> removeAdmin(int poolId, String userId);
   Future<bool> updateMemberCount(int poolId, String userId, num count);

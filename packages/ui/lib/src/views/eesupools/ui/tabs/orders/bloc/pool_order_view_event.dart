@@ -18,6 +18,12 @@ final class PoolOrderUpdated extends PoolOrderViewEvent {
   PoolOrderUpdated(this.order);
 }
 
+/// The admin confirmed closing the order.
+final class PoolOrderClosed extends PoolOrderViewEvent {
+  final EESUpoolOrder order;
+  PoolOrderClosed(this.order);
+}
+
 class FetchEESUpoolSettings extends PoolOrderViewEvent {
   FetchEESUpoolSettings();
 }

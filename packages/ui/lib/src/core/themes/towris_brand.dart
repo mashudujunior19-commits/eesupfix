@@ -11,6 +11,18 @@ abstract final class TowrisBrand {
   static const Color mint = Color(0xFFE6F5EA);
   static const Color ink = Color(0xFF1A1F1C);
   static const Color field = Color(0xFFF2F1EB);
+  // Tokens shared by the landing (truck) splash and the sign-in header, so
+  // the two screens are built from the same brand values.
+  static const Color splashGreen = Color(0xFF6DB54A);
+  static const LinearGradient splashGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [deepGreen, green, splashGreen],
+    stops: [0, .55, 1],
+  );
+  static const String logoAsset = 'assets/images/logo.png';
+  static const double splashSloganSize = 13;
+  static const double splashSloganSpacing = 4;
   static const String name = 'Towris';
   static const String slogan = 'OWN YOUR ECONOMY';
 

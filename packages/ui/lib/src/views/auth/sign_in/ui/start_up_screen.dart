@@ -233,7 +233,7 @@ class _StartUpScreenState extends State<StartUpScreen>
 
 /// The brand screen the animation settles on: a full Towris-green gradient,
 /// the logo in white in the upper part and a short line at the bottom.
-const _logoAsset = 'assets/images/logo.png';
+const _logoAsset = TowrisBrand.logoAsset;
 
 class _BrandSplash extends StatelessWidget {
   const _BrandSplash({required this.progress});
@@ -247,14 +247,7 @@ class _BrandSplash extends StatelessWidget {
     final logoWidth = math.min(size.width * .52, size.height * .28);
     final textTheme = Theme.of(context).textTheme;
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [TowrisBrand.deepGreen, TowrisBrand.green, Color(0xFF6DB54A)],
-          stops: [0, .55, 1],
-        ),
-      ),
+      decoration: const BoxDecoration(gradient: TowrisBrand.splashGradient),
       child: SafeArea(
         child: Column(
           children: [
@@ -282,9 +275,9 @@ class _BrandSplash extends StatelessWidget {
             Text(
               TowrisBrand.slogan,
               style: textTheme.titleSmall?.copyWith(
-                fontSize: 13,
+                fontSize: TowrisBrand.splashSloganSize,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 4,
+                letterSpacing: TowrisBrand.splashSloganSpacing,
                 color: Colors.white.withOpacity(.9),
               ),
             ),

@@ -18,6 +18,7 @@ import 'package:ui/src/views/eesupools/ui/tabs/orders/ui/delivary_secret.dart';
 import 'package:ui/src/views/eesupools/ui/tabs/orders/ui/order_receivers_screen.dart';
 import 'package:ui/src/views/geolocation/ui/widgets/address_card.dart';
 import 'package:ui/src/views/kasipool_timeline/ui/kasipool_order_timeline.dart';
+import 'close_order_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_iconly/flutter_iconly.dart';
@@ -235,19 +236,13 @@ class OrderDetailsTab extends StatelessWidget {
                     // minimum; the button is disabled so that's clear up front.
                     TextButton(
                       onPressed: order.meetsMinimum
-                          ? () {
-                              context.read<PoolOrderViewBloc>().add(
-                                    PoolOrderUpdated(
-                                      order.copyWith(
-                                        closesAt: DateTime.now().subtract(
-                                          const Duration(hours: 2),
-                                        ),
-                                        scheduleFor: DateTime.now().add(
-                                          const Duration(days: 3),
-                                        ),
-                                      ),
-                                    ),
-                                  );
+                          ? () async {
+                              final bloc = context.read<PoolOrderViewBloc>();
+                              final sure = await confirmCloseOrder(
+                                context,
+                                orderId: order.id,
+                              );
+                              if (sure) bloc.add(PoolOrderClosed(order));
                             }
                           : null,
                       child: Text(

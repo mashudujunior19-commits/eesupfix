@@ -26,6 +26,15 @@ class WalletsRepository {
     return results;
   }
 
+  /// True when the signed-in user is an approved Kasi Lift organisation.
+  /// A failed lookup counts as false, so the Income wallet stays hidden.
+  Future<bool> isKasiliftOrganisation() async {
+    final result = await _authRepo.executeFutureWithAuth((id) async {
+      return _dataSource.isKasiliftOrganisation(id);
+    });
+    return result.fold((_) => false, (v) => v);
+  }
+
   Future<Either<EESUpException, Wallet>> fetchWalletById(int walletId) async {
     final result = await _authRepo.executeFutureWithAuth((id) async {
       final wallet = await _dataSource.fetchWalletById(id, walletId);

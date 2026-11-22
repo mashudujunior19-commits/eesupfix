@@ -167,7 +167,7 @@ class _EditOrderAssignmentsDialogState
             onPressed: () {
               context
                   .showBottomSheetDialog(
-                      child: SelectMemberDialog(pool: widget.pool))
+                      child: SelectMemberDialog(pool: widget.pool, forRole: true))
                   .then((value) {
                 if (value != null) {
                   addAssignment(value as EESUpoolMember);

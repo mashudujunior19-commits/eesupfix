@@ -11,6 +11,9 @@ import '../models/wallet_balance.dart';
 
 abstract class WalletDataSource {
   Future<List<Wallet>> fetchWallets(String id);
+
+  /// Whether the user is an approved Kasi Lift organisation.
+  Future<bool> isKasiliftOrganisation(String userId);
   Future<Wallet> fetchWalletById(String userId, int id);
   Future<Wallet> fetchWalletByUserIdAndType(String userId, String type);
   Future<Wallet> fetchCrowdfundWallet(String id);

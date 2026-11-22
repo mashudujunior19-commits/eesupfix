@@ -12,6 +12,28 @@ bool _isRetailOrSocial(Wallet w) {
   return key.contains('retail') || key.contains('social');
 }
 
+bool _isIncome(Wallet w) =>
+    '${w.typeId} ${w.description}'.toLowerCase().contains('income');
+
+/// Which wallets a user is shown.
+/// * A verified individual sees every wallet.
+/// * An organisation (corporate) sees Retail and Social, plus Income only when
+///   it is a Kasi Lift organisation. NPOs and voluntary organisations that are
+///   not Kasi Lift organisations have no Income wallet.
+/// * Anyone not verified sees Retail and Social.
+List<Wallet> visibleWalletsFor(
+  List<Wallet> wallets, {
+  required bool isVerified,
+  required bool isCorporate,
+  required bool isKasiliftOrg,
+}) {
+  if (isVerified && !isCorporate) return List.of(wallets);
+  return wallets
+      .where((w) =>
+          _isRetailOrSocial(w) || (isCorporate && isKasiliftOrg && _isIncome(w)))
+      .toList();
+}
+
 class WalletsBloc extends Bloc<WalletsEvent, WalletsState> {
   final WalletsRepository _walletRepo;
   WalletsBloc(this._walletRepo) : super(WalletsLoading()) {
@@ -47,10 +69,15 @@ class WalletsBloc extends Bloc<WalletsEvent, WalletsState> {
               );
             }));
 
-            final seesAllWallets = event.isVerified && !event.isCorporate;
-            final visibleWallets = seesAllWallets
-                ? updatedWallets
-                : updatedWallets.where(_isRetailOrSocial).toList();
+            // Only organisations need the Kasi Lift check.
+            final isKasiliftOrg =
+                event.isCorporate && await _walletRepo.isKasiliftOrganisation();
+            final visibleWallets = visibleWalletsFor(
+              updatedWallets,
+              isVerified: event.isVerified,
+              isCorporate: event.isCorporate,
+              isKasiliftOrg: isKasiliftOrg,
+            );
 
             visibleWallets.sort((a, b) => a.sortNumber.compareTo(b.sortNumber));
 

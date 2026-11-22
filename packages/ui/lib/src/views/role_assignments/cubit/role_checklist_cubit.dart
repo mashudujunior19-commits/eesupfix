@@ -30,11 +30,19 @@ class RoleChecklistCubit extends Cubit<RoleChecklistState> {
   final int eesupoolOrderId;
   final int? orderId;
 
+  /// Loads the checklist. A refresh keeps the list on screen while the new
+  /// one loads (no shimmer flash), and a failed refresh keeps the old list and
+  /// reports the error instead of replacing it with an error page.
   Future<void> load() async {
-    emit(RoleChecklistLoading());
+    final previous = state is RoleChecklistLoaded
+        ? (state as RoleChecklistLoaded).items
+        : null;
+    if (previous == null) emit(RoleChecklistLoading());
     final result = await _repository.fetchChecklist(eesupoolOrderId, orderId);
     result.fold(
-      (l) => emit(RoleChecklistError(l)),
+      (l) => emit(previous == null
+          ? RoleChecklistError(l)
+          : RoleChecklistLoaded(previous, saveError: l.message)),
       (r) => emit(RoleChecklistLoaded(r)),
     );
   }

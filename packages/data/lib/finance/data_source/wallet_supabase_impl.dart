@@ -26,6 +26,13 @@ class WalletSupabaseImpl implements WalletDataSource {
   }
 
   @override
+  Future<bool> isKasiliftOrganisation(String userId) async {
+    final res = await _client
+        .rpc('is_kasilift_organisation', params: {'_user_id': userId});
+    return res == true;
+  }
+
+  @override
   Future<Wallet> fetchWalletByUserIdAndType(String userId, String type) async {
     final results = await _client
         .schema('finances')

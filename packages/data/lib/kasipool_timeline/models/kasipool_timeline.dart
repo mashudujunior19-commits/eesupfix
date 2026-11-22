@@ -27,6 +27,18 @@ class KasiPoolTimeline {
   final List<KasiPoolTimelineEvent> events;
   final List<KasiPoolTimelineOrder> orders;
 
+  /// [events] with the most recent first and the oldest last. Events with
+  /// the same time keep the later one (higher id) on top.
+  static List<KasiPoolTimelineEvent> newestFirst(
+      List<KasiPoolTimelineEvent> events) {
+    final sorted = [...events];
+    sorted.sort((a, b) {
+      final byTime = b.occurredAt.compareTo(a.occurredAt);
+      return byTime != 0 ? byTime : b.id.compareTo(a.id);
+    });
+    return sorted;
+  }
+
   bool get isCompleted => stage == 'pool_order_completed';
 
   int get collectedCount => orders.where((o) => o.status == 'Collected').length;
@@ -43,10 +55,12 @@ class KasiPoolTimeline {
       stage: (json['stage'] ?? 'open') as String,
       stageLabel: (json['stage_label'] ?? '') as String,
       isAdmin: json['is_admin'] == true,
-      events: ((json['events'] as List?) ?? [])
+      // Newest first, wherever the timeline is shown: this is the one place
+      // events are read, so every screen gets the same order.
+      events: newestFirst(((json['events'] as List?) ?? [])
           .map((e) =>
               KasiPoolTimelineEvent.fromJson(Map<String, dynamic>.from(e)))
-          .toList(),
+          .toList()),
       orders: ((json['orders'] as List?) ?? [])
           .map((e) =>
               KasiPoolTimelineOrder.fromJson(Map<String, dynamic>.from(e)))

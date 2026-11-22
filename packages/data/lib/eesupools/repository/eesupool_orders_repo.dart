@@ -43,6 +43,25 @@ extension EESUpoolOrdersRepo on EESUpoolRepository {
     );
   }
 
+  /// Members of the pool who cannot hold a role. On any failure nobody is
+  /// hidden: the database still refuses the assignment itself.
+  Future<Set<String>> roleIneligibleMemberIds(int poolId) async {
+    final result = await authRepository.executeFutureWithAuth((_) {
+      return dataSource.fetchRoleIneligibleMemberIds(poolId);
+    });
+    return result.fold((_) => <String>{}, (ids) => ids);
+  }
+
+  /// Closes the order. The database checks the admin and the minimum, writes
+  /// the "order closed" timeline entry and opens the next order.
+  Future<Either<EESUpException, bool>> closePoolOrder(int orderId) async {
+    final result = await authRepository.executeFutureWithAuth((_) async {
+      await dataSource.closePoolOrder(orderId);
+      return true;
+    });
+    return result.fold((l) => Left(l), (r) => Right(r));
+  }
+
   Future<Either<EESUpException, bool>> updateOrder(EESUpoolOrder order) async {
     final result = await authRepository.executeFutureWithAuth((id) {
       return dataSource.updateEESUpoolOrder(order);

@@ -211,7 +211,7 @@ class _CreatePoolOrderDialogState extends State<CreatePoolOrderDialog> {
                   onPressed: () {
                     context
                         .showBottomSheetDialog(
-                            child: SelectMemberDialog(pool: widget.pool))
+                            child: SelectMemberDialog(pool: widget.pool, forRole: true))
                         .then((value) {
                       if (value != null) {
                         if (value is EESUpoolMember) {

@@ -148,17 +148,12 @@ class _Header extends StatelessWidget {
     // Scales with the screen so it fits small and large phones, with notches.
     final height = (size.height * .22).clamp(150.0, 210.0);
     final vanWidth = (size.width * .38).clamp(110.0, 180.0);
-    final titleSize = (size.width * .095).clamp(30.0, 44.0);
+    final logoWidth = (size.width * .42).clamp(120.0, 190.0);
     return Container(
       height: height + MediaQuery.paddingOf(context).top,
       decoration: const BoxDecoration(
-        // The Towris night palette: near-black green with a soft green glow.
-        gradient: RadialGradient(
-          center: Alignment(.7, -.6),
-          radius: 1.3,
-          colors: [TowrisBrand.nightGlow, TowrisBrand.night],
-          stops: [0, .85],
-        ),
+        // The same green gradient as the landing (truck) screen's brand splash.
+        gradient: TowrisBrand.splashGradient,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(40),
           bottomRight: Radius.circular(40),
@@ -177,7 +172,7 @@ class _Header extends StatelessWidget {
                 height: vanWidth * 1.1,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: TowrisBrand.neon.withOpacity(.05),
+                  color: Colors.white.withOpacity(.06),
                 ),
               ),
             ),
@@ -188,14 +183,28 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    TowrisBrand.name,
-                    style: textTheme.displayLarge?.copyWith(
-                      fontSize: titleSize,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -1,
-                      height: 1,
-                      color: Colors.white,
+                  // The logo in white, exactly as on the landing screen.
+                  Semantics(
+                    label: TowrisBrand.name,
+                    child: ColorFiltered(
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                      child: Image.asset(
+                        TowrisBrand.logoAsset,
+                        width: logoWidth,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.centerLeft,
+                        errorBuilder: (_, __, ___) => Text(
+                          TowrisBrand.name,
+                          style: const TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
                     ),
                   )
                       .animate()
@@ -207,11 +216,11 @@ class _Header extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       TowrisBrand.slogan,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontSize: 14,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontSize: TowrisBrand.splashSloganSize,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 3,
-                        color: TowrisBrand.neon,
+                        letterSpacing: TowrisBrand.splashSloganSpacing,
+                        color: Colors.white.withOpacity(.9),
                       ),
                     ),
                   ).animate().fadeIn(delay: 100.ms, duration: 300.ms),

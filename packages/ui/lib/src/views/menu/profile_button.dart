@@ -7,6 +7,7 @@ import 'package:ui/src/core/extensions/context_theme_ext.dart';
 import 'package:ui/app_route.gr.dart';
 import 'package:ui/src/views/menu/business_profile_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:ui/src/core/widgets/verified_badge.dart';
 import 'package:flutter_iconly/flutter_iconly.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
@@ -122,18 +123,22 @@ class EditProfileButton extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (profile.isVerified && !businessMode)
+                        // Individuals show it once verified. A corporate
+                        // (including a business account) shows it only when
+                        // its verification is confirmed, never while pending.
+                        if (profile.role == UserRole.Corporate
+                            ? showsCorporateVerifiedBadge(
+                                isCorporate: true,
+                                isVerified: profile.isVerified,
+                              )
+                            : profile.isVerified && !businessMode)
                           const Padding(
                             padding: EdgeInsets.only(
                               top: 2,
                               left: 5,
                               bottom: 5,
                             ),
-                            child: Icon(
-                              BootstrapIcons.patch_check_fill,
-                              size: 18,
-                              color: Colors.blue,
-                            ),
+                            child: VerifiedBadge(),
                           ),
                       ],
                     ),
