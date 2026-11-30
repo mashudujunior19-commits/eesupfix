@@ -146,9 +146,8 @@ class SignInHeader extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     // Scales with the screen so it fits small and large phones, with notches.
     final height = (size.height * .30).clamp(210.0, 280.0);
-    final logoWidth = (size.width * .30).clamp(90.0, 140.0);
-    final nameSize = (size.width * .17).clamp(46.0, 76.0);
-    // Strictly black and green: no white anywhere in the header.
+    // Strictly black and green: no white anywhere in the header. The logo
+    // already carries the name TOWRIS and the slogan under its mark.
     return Container(
       height: height + MediaQuery.paddingOf(context).top,
       decoration: const BoxDecoration(
@@ -160,58 +159,19 @@ class SignInHeader extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            const SizedBox(height: 16),
-            // The logo in its own (green) colours on the black header.
-            Semantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+          child: Center(
+            child: Semantics(
               label: TowrisBrand.name,
               child: Image.asset(
                 TowrisBrand.logoAsset,
-                width: logoWidth,
+                key: const Key('sign_in_logo'),
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ).animate().fadeIn(duration: 300.ms),
-            // The name, in the middle of the header: large and high-contrast.
-            Expanded(
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      TowrisBrand.nameUpper,
-                      key: const Key('sign_in_brand_name'),
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: nameSize,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: nameSize * .12,
-                        color: TowrisBrand.neon,
-                        height: 1,
-                      ),
-                    ),
-                  ),
-                ).animate().fadeIn(duration: 350.ms).scale(
-                      begin: const Offset(.94, .94),
-                      end: const Offset(1, 1),
-                    ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: Text(
-                TowrisBrand.slogan,
-                style: TextStyle(
-                  fontSize: TowrisBrand.splashSloganSize,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: TowrisBrand.splashSloganSpacing,
-                  color: TowrisBrand.green,
-                ),
-              ).animate().fadeIn(delay: 100.ms, duration: 300.ms),
-            ),
-          ],
+          ),
         ),
       ),
     );

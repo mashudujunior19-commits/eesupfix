@@ -12,14 +12,15 @@ void main() {
           ),
         );
 
-    testWidgets('shows TOWRIS, large, in black and green', (tester) async {
+    testWidgets('shows the logo once on a black header, with no extra text',
+        (tester) async {
       await pump(tester);
       await tester.pumpAndSettle();
 
-      final name = tester.widget<Text>(find.byKey(const Key('sign_in_brand_name')));
-      expect(name.data, 'TOWRIS');
-      expect(name.style!.fontSize, greaterThanOrEqualTo(46));
-      expect(name.style!.color, TowrisBrand.neon);
+      // The logo carries the name and slogan, so there is no second TOWRIS
+      // and no separate slogan text.
+      expect(find.byKey(const Key('sign_in_logo')), findsOneWidget);
+      expect(find.byType(Text), findsNothing);
 
       final header = tester.widget<Container>(find.byType(Container).first);
       expect((header.decoration as BoxDecoration).color, TowrisBrand.black);
