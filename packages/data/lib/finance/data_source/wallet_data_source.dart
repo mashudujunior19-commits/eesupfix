@@ -14,6 +14,9 @@ abstract class WalletDataSource {
 
   /// Whether the user is an approved Kasi Lift organisation.
   Future<bool> isKasiliftOrganisation(String userId);
+
+  /// True when the user is a corporate account that is strictly an NPO.
+  Future<bool> isNpoCorporate(String userId);
   Future<Wallet> fetchWalletById(String userId, int id);
   Future<Wallet> fetchWalletByUserIdAndType(String userId, String type);
   Future<Wallet> fetchCrowdfundWallet(String id);

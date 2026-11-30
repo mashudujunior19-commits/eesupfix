@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>EESUp</string>
+	<string>Towris</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>EESUp</string>
+	<string>Towris</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,17 +27,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>EESUp needs camera access to scan QR codes</string>
+	<string>Towris needs camera access to scan QR codes</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>EESUp needs to access to your location to determine if you are within our target area</string>
+	<string>Towris needs to access to your location to determine if you are within our target area</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>EESUp needs access to location when in the background.</string>
+	<string>Towris needs access to location when in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>EESUp needs access to location when open.</string>
+	<string>Towris needs access to location when open.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>EESUp needs access to the microphone to record audio file.</string>
+	<string>Towris needs access to the microphone to record audio file.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>EESUp needs access to your photos library.</string>
+	<string>Towris needs access to your photos library.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

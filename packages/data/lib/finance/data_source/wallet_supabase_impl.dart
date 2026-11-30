@@ -33,6 +33,13 @@ class WalletSupabaseImpl implements WalletDataSource {
   }
 
   @override
+  Future<bool> isNpoCorporate(String userId) async {
+    final res =
+        await _client.rpc('is_npo_corporate', params: {'_user_id': userId});
+    return res == true;
+  }
+
+  @override
   Future<Wallet> fetchWalletByUserIdAndType(String userId, String type) async {
     final results = await _client
         .schema('finances')

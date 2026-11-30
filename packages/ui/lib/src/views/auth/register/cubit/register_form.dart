@@ -16,6 +16,10 @@ class RegisterForm with RegisterFormMappable {
   final String? npcCorpReg;
   final String? email;
   final String? phone;
+
+  /// The cell phone number given when registering with an email address
+  /// (when registering with a phone number, [phone] is the cell number).
+  final String? cellNumber;
   final int? referralCode;
   final bool agreedToTcsAndCs;
   final String? password;
@@ -36,6 +40,7 @@ class RegisterForm with RegisterFormMappable {
     this.npcCorpReg,
     this.email,
     this.phone,
+    this.cellNumber,
     this.referralCode,
     this.password,
     this.retypedPassword,
@@ -56,6 +61,15 @@ class RegisterForm with RegisterFormMappable {
         isLoading: false,
         status: RegisterStatus.init,
       );
+
+  /// The cell phone number that is saved on the profile: the phone used to
+  /// register, or the cell number given alongside an email address.
+  String? get cell {
+    final p = phone?.trim() ?? '';
+    if (p.isNotEmpty) return p;
+    final c = cellNumber?.trim() ?? '';
+    return c.isEmpty ? null : c;
+  }
 
   // ignore: unused_element
   bool _isValidEmail() {
@@ -119,6 +133,7 @@ class RegisterForm with RegisterFormMappable {
         'type': 'Corporate',
         'is_corp': isCorp,
         'referral_code': referralCode,
+        'cell_number': cell,
       };
     } else {
       return {
@@ -127,6 +142,7 @@ class RegisterForm with RegisterFormMappable {
         'id_number': idNumber,
         'referral_code': referralCode,
         'is_corp': isCorp,
+        'cell_number': cell,
       };
     }
   }

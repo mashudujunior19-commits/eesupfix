@@ -1,4 +1,6 @@
+import 'package:data/utils/localize_south_african_phone.dart';
 import 'package:email_validator/email_validator.dart';
+import 'package:int_phone_text_field/int_phone_text_field.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ui/src/core/extensions/context_alerts_ext.dart';
 import 'package:ui/src/core/widgets/eesup_form_field.dart';
@@ -56,6 +58,15 @@ class _CredentialsFormState extends State<CredentialsForm> {
       return;
     }
 
+    // A cell phone number is required for every registration. When the user
+    // registers with a phone number that is the cell number; with an email
+    // address they give one separately.
+    final cell = form.cell;
+    if (cell == null) {
+      context.snackBarError('Please provide your cell phone number');
+      return;
+    }
+
     setState(() => _isSubmitting = true);
 
     if (tempEmail.isNotEmpty) {
@@ -94,10 +105,10 @@ class _CredentialsFormState extends State<CredentialsForm> {
       }
     }
 
-    if (tempPhone.isNotEmpty) {
+    if (tempPhone.isNotEmpty || cell.isNotEmpty) {
       context.loaderOverlay.show();
       final results = await context.read<RegisterCubit>().phoneExistsResult(
-            tempPhone,
+            tempPhone.isNotEmpty ? tempPhone : cell,
           );
       if (!mounted) return;
       context.loaderOverlay.hide();
@@ -154,6 +165,17 @@ class _CredentialsFormState extends State<CredentialsForm> {
             );
           },
         ).animate().slideIn(0),
+        // Registering with an email address: the cell number is asked for
+        // separately. With a phone number, that number is the cell number.
+        if ((form.phone ?? '').trim().isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: _CellNumberField(
+              onChanged: (cell) => _update(
+                (current) => current.copyWith(cellNumber: cell),
+              ),
+            ),
+          ).animate().slideIn(20),
         EESUpTextFormField(
           isPassword: true,
           label: 'Password',
@@ -191,6 +213,46 @@ class _CredentialsFormState extends State<CredentialsForm> {
                 )
               : const Text('Next'),
         ).animate().slideIn(200)
+      ],
+    );
+  }
+}
+
+/// The required cell phone number shown when registering with an email.
+class _CellNumberField extends StatelessWidget {
+  const _CellNumberField({required this.onChanged});
+
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(
+            'Cell phone number',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        Container(
+          key: const Key('cell_number_field'),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade50,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.grey.shade300, width: .5),
+          ),
+          child: PhoneTextField(
+            initialCountry: countries.firstWhere((e) => e.code == 'ZA'),
+            onChanged: (value) => onChanged(localizeSAPhoneNumber(value)),
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
       ],
     );
   }

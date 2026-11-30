@@ -76,6 +76,12 @@ class RegisterFormMapper extends ClassMapperBase<RegisterForm> {
     _$phone,
     opt: true,
   );
+  static String? _$cellNumber(RegisterForm v) => v.cellNumber;
+  static const Field<RegisterForm, String> _f$cellNumber = Field(
+    'cellNumber',
+    _$cellNumber,
+    opt: true,
+  );
   static int? _$referralCode(RegisterForm v) => v.referralCode;
   static const Field<RegisterForm, int> _f$referralCode = Field(
     'referralCode',
@@ -139,6 +145,7 @@ class RegisterFormMapper extends ClassMapperBase<RegisterForm> {
     #npcCorpReg: _f$npcCorpReg,
     #email: _f$email,
     #phone: _f$phone,
+    #cellNumber: _f$cellNumber,
     #referralCode: _f$referralCode,
     #password: _f$password,
     #retypedPassword: _f$retypedPassword,
@@ -162,6 +169,7 @@ class RegisterFormMapper extends ClassMapperBase<RegisterForm> {
       npcCorpReg: data.dec(_f$npcCorpReg),
       email: data.dec(_f$email),
       phone: data.dec(_f$phone),
+      cellNumber: data.dec(_f$cellNumber),
       referralCode: data.dec(_f$referralCode),
       password: data.dec(_f$password),
       retypedPassword: data.dec(_f$retypedPassword),
@@ -220,6 +228,7 @@ abstract class RegisterFormCopyWith<$R, $In extends RegisterForm, $Out>
     String? npcCorpReg,
     String? email,
     String? phone,
+    String? cellNumber,
     int? referralCode,
     String? password,
     String? retypedPassword,
@@ -253,6 +262,7 @@ class _RegisterFormCopyWithImpl<$R, $Out>
     Object? npcCorpReg = $none,
     Object? email = $none,
     Object? phone = $none,
+    Object? cellNumber = $none,
     Object? referralCode = $none,
     Object? password = $none,
     Object? retypedPassword = $none,
@@ -274,6 +284,7 @@ class _RegisterFormCopyWithImpl<$R, $Out>
       if (npcCorpReg != $none) #npcCorpReg: npcCorpReg,
       if (email != $none) #email: email,
       if (phone != $none) #phone: phone,
+      if (cellNumber != $none) #cellNumber: cellNumber,
       if (referralCode != $none) #referralCode: referralCode,
       if (password != $none) #password: password,
       if (retypedPassword != $none) #retypedPassword: retypedPassword,
@@ -297,6 +308,7 @@ class _RegisterFormCopyWithImpl<$R, $Out>
     npcCorpReg: data.get(#npcCorpReg, or: $value.npcCorpReg),
     email: data.get(#email, or: $value.email),
     phone: data.get(#phone, or: $value.phone),
+    cellNumber: data.get(#cellNumber, or: $value.cellNumber),
     referralCode: data.get(#referralCode, or: $value.referralCode),
     password: data.get(#password, or: $value.password),
     retypedPassword: data.get(#retypedPassword, or: $value.retypedPassword),

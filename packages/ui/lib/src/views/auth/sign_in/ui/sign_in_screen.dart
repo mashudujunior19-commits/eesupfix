@@ -117,7 +117,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _Header(),
+                      const SignInHeader(),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
                         child: _Form(
@@ -138,22 +138,21 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header();
+class SignInHeader extends StatelessWidget {
+  const SignInHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final size = MediaQuery.sizeOf(context);
     // Scales with the screen so it fits small and large phones, with notches.
-    final height = (size.height * .22).clamp(150.0, 210.0);
-    final vanWidth = (size.width * .38).clamp(110.0, 180.0);
-    final logoWidth = (size.width * .42).clamp(120.0, 190.0);
+    final height = (size.height * .30).clamp(210.0, 280.0);
+    final logoWidth = (size.width * .30).clamp(90.0, 140.0);
+    final nameSize = (size.width * .17).clamp(46.0, 76.0);
+    // Strictly black and green: no white anywhere in the header.
     return Container(
       height: height + MediaQuery.paddingOf(context).top,
       decoration: const BoxDecoration(
-        // The same green gradient as the landing (truck) screen's brand splash.
-        gradient: TowrisBrand.splashGradient,
+        color: TowrisBrand.black,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(40),
           bottomRight: Radius.circular(40),
@@ -161,90 +160,62 @@ class _Header extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: Stack(
+        child: Column(
           children: [
-            // Soft decorative shape behind the illustration.
-            Positioned(
-              right: -40,
-              bottom: -30,
-              child: Container(
-                width: vanWidth * 1.1,
-                height: vanWidth * 1.1,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(.06),
+            const SizedBox(height: 16),
+            // The logo as a solid green mark on the black header.
+            Semantics(
+              label: TowrisBrand.name,
+              child: ColorFiltered(
+                colorFilter: const ColorFilter.mode(
+                  TowrisBrand.neon,
+                  BlendMode.srcIn,
+                ),
+                child: Image.asset(
+                  TowrisBrand.logoAsset,
+                  width: logoWidth,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 ),
               ),
-            ),
-            Positioned(
-              left: 24,
-              right: 24,
-              top: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The logo in white, exactly as on the landing screen.
-                  Semantics(
-                    label: TowrisBrand.name,
-                    child: ColorFiltered(
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
-                      ),
-                      child: Image.asset(
-                        TowrisBrand.logoAsset,
-                        width: logoWidth,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.centerLeft,
-                        errorBuilder: (_, __, ___) => Text(
-                          TowrisBrand.name,
-                          style: const TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                      .animate()
-                      .fadeIn(duration: 300.ms)
-                      .slideY(begin: .2, end: 0),
-                  const SizedBox(height: 10),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
+            ).animate().fadeIn(duration: 300.ms),
+            // The name, in the middle of the header: large and high-contrast.
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Text(
-                      TowrisBrand.slogan,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontSize: TowrisBrand.splashSloganSize,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: TowrisBrand.splashSloganSpacing,
-                        color: Colors.white.withOpacity(.9),
+                      TowrisBrand.nameUpper,
+                      key: const Key('sign_in_brand_name'),
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: nameSize,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: nameSize * .12,
+                        color: TowrisBrand.neon,
+                        height: 1,
                       ),
                     ),
-                  ).animate().fadeIn(delay: 100.ms, duration: 300.ms),
-                ],
+                  ),
+                ).animate().fadeIn(duration: 350.ms).scale(
+                      begin: const Offset(.94, .94),
+                      end: const Offset(1, 1),
+                    ),
               ),
             ),
-            Positioned(
-              right: 16,
-              bottom: 22,
-              width: vanWidth,
-              height: vanWidth * .5,
-              child: Image.asset(
-                'assets/images/towris_van.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-                semanticLabel: 'Towris delivery van',
-              )
-                  .animate()
-                  .slideX(
-                      begin: .4,
-                      end: 0,
-                      duration: 500.ms,
-                      curve: Curves.easeOutCubic)
-                  .fadeIn(duration: 350.ms),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                TowrisBrand.slogan,
+                style: TextStyle(
+                  fontSize: TowrisBrand.splashSloganSize,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: TowrisBrand.splashSloganSpacing,
+                  color: TowrisBrand.green,
+                ),
+              ).animate().fadeIn(delay: 100.ms, duration: 300.ms),
             ),
           ],
         ),

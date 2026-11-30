@@ -142,7 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         lastName: state.isCorp ? null : state.lastName,
                         corpName: state.isCorp ? state.corpName : null,
                         email: state.email,
-                        phone: state.phone,
+                        phone: state.cell,
                         idNumber: state.isCorp ? null : state.idNumber,
                       );
                   _tabController.animateTo(_tabController.index + 1);

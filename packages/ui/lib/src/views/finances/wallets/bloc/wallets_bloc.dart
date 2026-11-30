@@ -15,22 +15,28 @@ bool _isRetailOrSocial(Wallet w) {
 bool _isIncome(Wallet w) =>
     '${w.typeId} ${w.description}'.toLowerCase().contains('income');
 
+bool _isWealth(Wallet w) =>
+    '${w.typeId} ${w.description}'.toLowerCase().contains('wealth');
+
 /// Which wallets a user is shown.
 /// * A verified individual sees every wallet.
-/// * An organisation (corporate) sees Retail and Social, plus Income only when
-///   it is a Kasi Lift organisation. NPOs and voluntary organisations that are
-///   not Kasi Lift organisations have no Income wallet.
+/// * An organisation (corporate) sees Retail and Social. An NPO corporate also
+///   sees Income and Wealth, so it has all three standard wallets. A Kasi Lift
+///   organisation sees Income too.
 /// * Anyone not verified sees Retail and Social.
 List<Wallet> visibleWalletsFor(
   List<Wallet> wallets, {
   required bool isVerified,
   required bool isCorporate,
-  required bool isKasiliftOrg,
+  bool isKasiliftOrg = false,
+  bool isNpo = false,
 }) {
   if (isVerified && !isCorporate) return List.of(wallets);
   return wallets
       .where((w) =>
-          _isRetailOrSocial(w) || (isCorporate && isKasiliftOrg && _isIncome(w)))
+          _isRetailOrSocial(w) ||
+          (isCorporate && (isNpo || isKasiliftOrg) && _isIncome(w)) ||
+          (isCorporate && isNpo && _isWealth(w)))
       .toList();
 }
 
@@ -69,14 +75,16 @@ class WalletsBloc extends Bloc<WalletsEvent, WalletsState> {
               );
             }));
 
-            // Only organisations need the Kasi Lift check.
+            // Only organisations need the Kasi Lift and NPO checks.
             final isKasiliftOrg =
                 event.isCorporate && await _walletRepo.isKasiliftOrganisation();
+            final isNpo = event.isCorporate && await _walletRepo.isNpoCorporate();
             final visibleWallets = visibleWalletsFor(
               updatedWallets,
               isVerified: event.isVerified,
               isCorporate: event.isCorporate,
               isKasiliftOrg: isKasiliftOrg,
+              isNpo: isNpo,
             );
 
             visibleWallets.sort((a, b) => a.sortNumber.compareTo(b.sortNumber));

@@ -23,7 +23,9 @@ abstract final class TowrisBrand {
   static const String logoAsset = 'assets/images/logo.png';
   static const double splashSloganSize = 13;
   static const double splashSloganSpacing = 4;
+  static const Color black = Color(0xFF000000);
   static const String name = 'Towris';
+  static const String nameUpper = 'TOWRIS';
   static const String slogan = 'OWN YOUR ECONOMY';
 
   static const LinearGradient gradient = LinearGradient(

@@ -72,12 +72,28 @@ void main() {
       );
     });
 
-    test('an NPO / voluntary organisation that is not Kasi Lift has no Income',
+    test('a corporate that is not an NPO or Kasi Lift has Retail and Social',
         () {
       expect(
         types(visibleWalletsFor(all,
             isVerified: true, isCorporate: true, isKasiliftOrg: false)),
         ['retail', 'social'],
+      );
+    });
+
+    test('an NPO corporate sees Income, Wealth and Retail (and Social)', () {
+      expect(
+        types(visibleWalletsFor(all,
+            isVerified: true, isCorporate: true, isNpo: true)),
+        ['retail', 'social', 'income', 'wealth'],
+      );
+    });
+
+    test('an NPO corporate that is not verified yet still has all three', () {
+      expect(
+        types(visibleWalletsFor(all,
+            isVerified: false, isCorporate: true, isNpo: true)),
+        containsAll(['retail', 'income', 'wealth']),
       );
     });
 

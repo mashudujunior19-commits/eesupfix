@@ -35,6 +35,16 @@ class WalletsRepository {
     return result.fold((_) => false, (v) => v);
   }
 
+  /// True when the signed-in user is a corporate account that is strictly an
+  /// NPO, which gets the Income and Wealth wallets as well as Retail. A failed
+  /// lookup counts as false.
+  Future<bool> isNpoCorporate() async {
+    final result = await _authRepo.executeFutureWithAuth((id) async {
+      return _dataSource.isNpoCorporate(id);
+    });
+    return result.fold((_) => false, (v) => v);
+  }
+
   Future<Either<EESUpException, Wallet>> fetchWalletById(int walletId) async {
     final result = await _authRepo.executeFutureWithAuth((id) async {
       final wallet = await _dataSource.fetchWalletById(id, walletId);
