@@ -28,6 +28,15 @@ abstract final class TowrisBrand {
   static const String nameUpper = 'TOWRIS';
   static const String slogan = 'OWN YOUR ECONOMY';
 
+  // The dark shade of the landing video: the brand screen fades into this so
+  // the logo keeps its own greens.
+  static const LinearGradient nightGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [night, Color(0xFF03261F), Color(0xFF07382A)],
+    stops: [0, .6, 1],
+  );
+
   static const LinearGradient gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/src/core/themes/towris_brand.dart';
 import 'package:ui/src/views/auth/register/cubit/register_form.dart';
 import 'package:ui/src/views/auth/sign_in/ui/sign_in_screen.dart';
+import 'package:ui/src/views/auth/sign_in/ui/start_up_screen.dart';
 
 void main() {
   group('2. sign-in header', () {
@@ -49,6 +50,26 @@ void main() {
       for (final f in filters) {
         expect(f.colorFilter.toString(), isNot(contains('ffffffff')));
       }
+    });
+  });
+
+  group('start-up brand screen', () {
+    testWidgets('shows the logo in its own colours on the dark shade, once',
+        (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: BrandSplash(progress: 1))),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('start_up_logo')), findsOneWidget);
+      // No flat-colour filter (the logo is no longer drawn white) ...
+      expect(find.byType(ColorFiltered), findsNothing);
+      // ... and no second slogan under the logo.
+      expect(find.text(TowrisBrand.slogan), findsNothing);
+
+      final box = tester.widget<DecoratedBox>(find.byType(DecoratedBox).first);
+      expect((box.decoration as BoxDecoration).gradient,
+          TowrisBrand.nightGradient);
     });
   });
 

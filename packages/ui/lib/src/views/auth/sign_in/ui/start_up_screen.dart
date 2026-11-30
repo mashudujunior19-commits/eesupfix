@@ -220,7 +220,7 @@ class _StartUpScreenState extends State<StartUpScreen>
                 if (_logo.value > 0)
                   Opacity(
                     opacity: logoT,
-                    child: _BrandSplash(progress: logoT),
+                    child: BrandSplash(progress: logoT),
                   ),
               ],
             );
@@ -231,12 +231,13 @@ class _StartUpScreenState extends State<StartUpScreen>
   }
 }
 
-/// The brand screen the animation settles on: a full Towris-green gradient,
-/// the logo in white in the upper part and a short line at the bottom.
+/// The brand screen the animation settles on: the dark green shade of the
+/// landing video, the logo in its own green colours in the upper part (it
+/// already carries the name and slogan) and a short line at the bottom.
 const _logoAsset = TowrisBrand.logoAsset;
 
-class _BrandSplash extends StatelessWidget {
-  const _BrandSplash({required this.progress});
+class BrandSplash extends StatelessWidget {
+  const BrandSplash({super.key, required this.progress});
 
   /// 0 -> 1 as the screen fades in.
   final double progress;
@@ -247,7 +248,7 @@ class _BrandSplash extends StatelessWidget {
     final logoWidth = math.min(size.width * .52, size.height * .28);
     final textTheme = Theme.of(context).textTheme;
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: TowrisBrand.splashGradient),
+      decoration: const BoxDecoration(gradient: TowrisBrand.nightGradient),
       child: SafeArea(
         child: Column(
           children: [
@@ -256,29 +257,14 @@ class _BrandSplash extends StatelessWidget {
               offset: Offset(0, 16 * (1 - progress)),
               child: Transform.scale(
                 scale: .92 + .08 * progress,
-                // The logo drawn in white, as on the example splash screens.
-                child: ColorFiltered(
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                  child: Image.asset(
-                    _logoAsset,
-                    width: logoWidth,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => SizedBox(width: logoWidth),
-                  ),
+                // The logo in its own colours; no second slogan under it.
+                child: Image.asset(
+                  _logoAsset,
+                  key: const Key('start_up_logo'),
+                  width: logoWidth,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => SizedBox(width: logoWidth),
                 ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              TowrisBrand.slogan,
-              style: textTheme.titleSmall?.copyWith(
-                fontSize: TowrisBrand.splashSloganSize,
-                fontWeight: FontWeight.w700,
-                letterSpacing: TowrisBrand.splashSloganSpacing,
-                color: Colors.white.withOpacity(.9),
               ),
             ),
             const Spacer(flex: 7),
