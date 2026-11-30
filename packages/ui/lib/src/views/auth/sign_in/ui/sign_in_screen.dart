@@ -163,20 +163,14 @@ class SignInHeader extends StatelessWidget {
         child: Column(
           children: [
             const SizedBox(height: 16),
-            // The logo as a solid green mark on the black header.
+            // The logo in its own (green) colours on the black header.
             Semantics(
               label: TowrisBrand.name,
-              child: ColorFiltered(
-                colorFilter: const ColorFilter.mode(
-                  TowrisBrand.neon,
-                  BlendMode.srcIn,
-                ),
-                child: Image.asset(
-                  TowrisBrand.logoAsset,
-                  width: logoWidth,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                ),
+              child: Image.asset(
+                TowrisBrand.logoAsset,
+                width: logoWidth,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ).animate().fadeIn(duration: 300.ms),
             // The name, in the middle of the header: large and high-contrast.
