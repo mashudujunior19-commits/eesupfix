@@ -16,9 +16,18 @@ const double kasipoolReadyForDeliveryThreshold = 10000;
 /// part of a KasiPool order: a placement confirmation plus the parent
 /// KasiPool order's estimated delivery date and progress.
 class OrdKasipoolTimeline extends StatefulWidget {
-  const OrdKasipoolTimeline({super.key, required this.eesupoolOrderId});
+  const OrdKasipoolTimeline({
+    super.key,
+    required this.eesupoolOrderId,
+    this.estimateOnly = false,
+  });
 
   final int eesupoolOrderId;
+
+  /// Show only the estimated delivery date. The stage-by-stage timeline below
+  /// already says where the order is, and the bulk order's value says nothing
+  /// about whether it is ready.
+  final bool estimateOnly;
 
   @override
   State<OrdKasipoolTimeline> createState() => _OrdKasipoolTimelineState();
@@ -44,7 +53,7 @@ class _OrdKasipoolTimelineState extends State<OrdKasipoolTimeline> {
         final poolOrder = snapshot.data;
         if (poolOrder == null) return const SizedBox.shrink();
 
-        final isReadyForDelivery =
+        final isReadyForDelivery = !widget.estimateOnly &&
             poolOrder.currentAmount > kasipoolReadyForDeliveryThreshold;
 
         return Container(
@@ -58,20 +67,22 @@ class _OrdKasipoolTimelineState extends State<OrdKasipoolTimeline> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.check_circle,
-                      size: 16, color: context.colorScheme.primary),
-                  8.sW,
-                  Text(
-                    'Your order has been placed.',
-                    style: context.textTheme.labelMedium?.copyWith(
-                      fontSize: 13,
+              if (!widget.estimateOnly) ...[
+                Row(
+                  children: [
+                    Icon(Icons.check_circle,
+                        size: 16, color: context.colorScheme.primary),
+                    8.sW,
+                    Text(
+                      'Your order has been placed.',
+                      style: context.textTheme.labelMedium?.copyWith(
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              10.sH,
+                  ],
+                ),
+                10.sH,
+              ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

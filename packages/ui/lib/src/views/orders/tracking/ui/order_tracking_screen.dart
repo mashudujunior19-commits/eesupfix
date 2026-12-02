@@ -67,6 +67,11 @@ class OrderTrackingScreen extends StatelessWidget {
                         if (order.eesupoolOrderId != null)
                           OrdKasipoolTimeline(
                             eesupoolOrderId: order.eesupoolOrderId!,
+                            // The customer's stage-by-stage timeline below
+                            // replaces the placed / ready-for-delivery lines.
+                            estimateOnly:
+                                privilage == OrderEditPrivilage.owner &&
+                                    order.cancelledAt == null,
                           ),
                         OrdPrimaryInfo(order: order),
                         OrdProducts(order: order),
