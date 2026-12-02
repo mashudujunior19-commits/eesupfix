@@ -309,7 +309,7 @@ class _ReceiptEntryState extends State<_ReceiptEntry> {
         final String? label;
         if (s.canConfirm) {
           label = 'Order Received';
-        } else if (s.isReceiver && s.isConfirmed || s.isAdmin) {
+        } else if (s.isReceiver && s.isApproved || s.isAdmin) {
           label = 'Delivery date & PIN';
         } else {
           label = null;

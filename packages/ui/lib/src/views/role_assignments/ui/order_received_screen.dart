@@ -18,9 +18,14 @@ class ReceiptViewState {
     this.items = const [],
     this.ticked = const {},
     this.info,
+    this.approvedNote,
   });
 
   final bool loading;
+
+  /// Set when another receiver approved the order first: shown instead of the
+  /// checklist, which is closed.
+  final String? approvedNote;
 
   /// Saving / uploading: the screen is locked.
   final bool busy;
@@ -52,6 +57,7 @@ class ReceiptViewState {
         items: items ?? this.items,
         ticked: ticked ?? this.ticked,
         info: info ?? this.info,
+        approvedNote: approvedNote,
       );
 }
 
@@ -71,9 +77,16 @@ class ReceiptCubit extends Cubit<ReceiptViewState> {
     }, (r) => r);
     if (receiptState == null) return;
 
-    // Already confirmed: straight to the date and PIN.
-    if (receiptState.isConfirmed) {
-      await _loadInfo();
+    // Already approved (by this receiver or the first one to get to it): the
+    // checklist is closed; show the date and PIN and who approved it.
+    if (receiptState.isApproved && (receiptState.isReceiver || receiptState.isAdmin)) {
+      await _loadInfo(
+        approvedNote: receiptState.approvedByAnother
+            ? 'This order has already been approved'
+                '${(receiptState.approvedByName ?? '').trim().isEmpty ? '' : ' by ${receiptState.approvedByName}'}'
+                '. It can no longer be changed.'
+            : null,
+      );
       return;
     }
     if (!receiptState.isReceiver) {
@@ -98,11 +111,12 @@ class ReceiptCubit extends Cubit<ReceiptViewState> {
     );
   }
 
-  Future<void> _loadInfo() async {
+  Future<void> _loadInfo({String? approvedNote}) async {
     final res = await _repo.fetchDeliveryInfo(eesupoolOrderId);
     res.fold(
       (l) => emit(ReceiptViewState(loading: false, error: l.message)),
-      (r) => emit(ReceiptViewState(loading: false, info: r)),
+      (r) => emit(ReceiptViewState(
+          loading: false, info: r, approvedNote: approvedNote)),
     );
   }
 
@@ -178,6 +192,8 @@ class ReceiptCubit extends Cubit<ReceiptViewState> {
           await _repo.saveReceiptItem(eesupoolOrderId: eesupoolOrderId, item: i);
       final failure = saved.fold((l) => l.message, (_) => null);
       if (failure != null) {
+        // Another receiver got there first: show the "already approved" page.
+        if (failure.contains('already been approved')) return load();
         emit(state.copyWith(busy: false, error: failure));
         return;
       }
@@ -185,6 +201,7 @@ class ReceiptCubit extends Cubit<ReceiptViewState> {
     final confirmed = await _repo.confirmReceipt(eesupoolOrderId);
     final failure = confirmed.fold((l) => l.message, (_) => null);
     if (failure != null) {
+      if (failure.contains('already been approved')) return load();
       emit(state.copyWith(busy: false, error: failure));
       return;
     }
@@ -222,7 +239,10 @@ class OrderReceivedScreen extends StatelessWidget {
               if (state.loading) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (state.isDone) return _DeliveryDetails(info: state.info!);
+              if (state.isDone) {
+                return _DeliveryDetails(
+                    info: state.info!, approvedNote: state.approvedNote);
+              }
               if (state.items.isEmpty) {
                 return Center(
                   child: Padding(
@@ -433,8 +453,9 @@ class _ItemCard extends StatelessWidget {
 /// Shown after the receipt is confirmed: the expected delivery date and the
 /// order PIN, visible only to the KasiPool admin and the bulk receivers.
 class _DeliveryDetails extends StatelessWidget {
-  const _DeliveryDetails({required this.info});
+  const _DeliveryDetails({required this.info, this.approvedNote});
   final DeliveryInfo info;
+  final String? approvedNote;
 
   @override
   Widget build(BuildContext context) {
@@ -448,7 +469,18 @@ class _DeliveryDetails extends StatelessWidget {
             Icon(Icons.check_circle,
                 size: 64, color: context.colorScheme.primary),
             const SizedBox(height: 12),
-            Text('Checklist saved', style: context.textTheme.titleMedium),
+            Text(
+              approvedNote == null ? 'Checklist saved' : 'Already approved',
+              style: context.textTheme.titleMedium,
+            ),
+            if (approvedNote != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                approvedNote!,
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 24),
             Text('Expected delivery date', style: context.textTheme.bodySmall),
             const SizedBox(height: 4),

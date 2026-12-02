@@ -64,6 +64,9 @@ class ReceiptState {
     required this.isAdmin,
     required this.isDispatched,
     required this.confirmedAt,
+    this.approvedAt,
+    this.approvedByMe = false,
+    this.approvedByName,
   });
 
   final bool isReceiver;
@@ -72,10 +75,20 @@ class ReceiptState {
   /// The warehouse has dispatched the order: the "Order Received" screen only
   /// opens from here.
   final bool isDispatched;
+
+  /// When THIS member confirmed the order.
   final DateTime? confirmedAt;
 
+  /// When the first receiver approved the order (any receiver). Once set, no
+  /// other receiver can change or confirm it.
+  final DateTime? approvedAt;
+  final bool approvedByMe;
+  final String? approvedByName;
+
   bool get isConfirmed => confirmedAt != null;
-  bool get canConfirm => isReceiver && isDispatched && !isConfirmed;
+  bool get isApproved => approvedAt != null || isConfirmed;
+  bool get approvedByAnother => isApproved && !isConfirmed && !approvedByMe;
+  bool get canConfirm => isReceiver && isDispatched && !isApproved;
 
   factory ReceiptState.fromJson(Map<String, dynamic> json) => ReceiptState(
         isReceiver: (json['is_receiver'] as bool?) ?? false,
@@ -84,6 +97,11 @@ class ReceiptState {
         confirmedAt: json['confirmed_at'] == null
             ? null
             : DateTime.tryParse('${json['confirmed_at']}')?.toLocal(),
+        approvedAt: json['approved_at'] == null
+            ? null
+            : DateTime.tryParse('${json['approved_at']}')?.toLocal(),
+        approvedByMe: (json['approved_by_me'] as bool?) ?? false,
+        approvedByName: json['approved_by_name'] as String?,
       );
 }
 
