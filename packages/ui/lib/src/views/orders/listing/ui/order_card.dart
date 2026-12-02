@@ -245,7 +245,7 @@ class OrderCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(7),
                         ),
                         child: Text(
-                          order.status.toString(),
+                          _statusLabel(),
                           style: context.textTheme.labelSmall
                               ?.copyWith(color: Colors.white),
                         ),
@@ -267,6 +267,18 @@ class OrderCard extends StatelessWidget {
     );
   }
 
+  /// An order that has a collected time is Collected, whatever the stored
+  /// status says (the server keeps "Dispatched" after collection), so the chip
+  /// never contradicts "Collected on ...".
+  String _statusLabel() {
+    if (order.cancelledAt == null &&
+        order.collectedAt != null &&
+        order.status == OrderStatus.dispatched) {
+      return OrderStatus.collected.toString();
+    }
+    return order.status.toString();
+  }
+
   String _getStatusDateString() {
     if (order.cancelledAt != null) {
       return 'Cancelled on ${DateFormatter.formatDateToNamedayWithTime(order.cancelledAt!)}';
@@ -275,10 +287,10 @@ class OrderCard extends StatelessWidget {
       return 'Collected on ${DateFormatter.formatDateToNamedayWithTime(order.collectedAt!)}';
     }
     if (order.readyAt != null) {
-      return 'Ready for from ${DateFormatter.formatDateToNamedayWithTime(order.readyAt!)}';
+      return 'Ready from ${DateFormatter.formatDateToNamedayWithTime(order.readyAt!)}';
     }
     if (order.packagedAt != null) {
-      return 'Parkaged at ${DateFormatter.formatDateToNamedayWithTime(order.packagedAt!)}';
+      return 'Packaged at ${DateFormatter.formatDateToNamedayWithTime(order.packagedAt!)}';
     }
     if (order.placedAt != null) {
       return 'Placed at ${DateFormatter.formatDateToNamedayWithTime(order.placedAt!)}';

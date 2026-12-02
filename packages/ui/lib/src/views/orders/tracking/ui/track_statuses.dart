@@ -203,7 +203,7 @@ class TrackStatuses extends StatelessWidget {
                   order.status == OrderStatus.ready) {
                 return 'Tap to Confirm collection';
               } else {
-                return 'Dispatched';
+                return isCollected ? 'Collected' : 'Dispatched';
               }
             }(),
             isLast: true,

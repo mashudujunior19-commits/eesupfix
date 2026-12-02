@@ -95,8 +95,11 @@ class _MenuTabState extends State<MenuTab> {
     // Involved application makes the account Corporate; it must still reach this
     // list (a KasiLift Organisation can also become a Kasipreneur and a
     // Kasipromoter).
+    // An approved Kasipreneur (EESUpreneur) must reach it too: KasiSpaza is
+    // open to them and to nobody else (Pack BUG-079).
     if (profile.role != UserRole.Ubuntunist &&
         profile.role != UserRole.EESUpromoter &&
+        profile.role != UserRole.EESUpreneur &&
         profile.role != UserRole.Corporate) {
       context.snackBarError('This is only available to Individual accounts.');
       return;

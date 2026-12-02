@@ -159,23 +159,18 @@ class ProfileSupabaseImpl implements ProfileDataSource {
     return true;
   }
 
+  // Changing the sign-in phone or email sends a confirmation code to the NEW
+  // address; the change only takes effect once that code is confirmed. These
+  // used to return true without doing anything (BUG-002).
   @override
   Future<bool> changePhone(String phone) async {
-    // final results =
-    //     await _client.auth.updateUser(UserAttributes(phone: '+27618640746'));
-    // print(results.user);
-    // final results = await _client.auth
-    //     .updateUser(UserAttributes(email: 'miso@canbushack.com'));
-    // // final results = await _client.auth.verifyOTP(
-    // //     token: '885521', phone: '+27618640745', type: OtpType.phoneChange);
-    // print(results.user);
-    return true;
+    final res = await _client.auth.updateUser(UserAttributes(phone: phone));
+    return res.user != null;
   }
 
   @override
   Future<bool> changeEmail(String email) async {
-    // final results = await _client.auth
-    //     .updateUser(UserAttributes(email: 'miso@canbushack.com'));
-    return true;
+    final res = await _client.auth.updateUser(UserAttributes(email: email));
+    return res.user != null;
   }
 }

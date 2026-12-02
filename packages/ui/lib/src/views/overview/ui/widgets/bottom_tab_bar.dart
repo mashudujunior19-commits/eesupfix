@@ -9,8 +9,12 @@ class BottomTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int index = tabController.index;
+    // Keep the tabs clear of Android's 3-button / gesture navigation bar
+    // (BUG-014): without this inset the labels are drawn underneath it.
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return Container(
-      height: 70,
+      height: 70 + bottomInset,
+      padding: EdgeInsets.only(bottom: bottomInset),
       width: MediaQuery.sizeOf(context).width,
       decoration: BoxDecoration(
         color: Colors.white,

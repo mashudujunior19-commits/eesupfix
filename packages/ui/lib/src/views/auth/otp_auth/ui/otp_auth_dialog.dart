@@ -34,6 +34,17 @@ class _OtpAuthDialogState extends State<OtpAuthDialog> {
   Timer? _cooldownTimer;
 
   @override
+  void initState() {
+    super.initState();
+    // The code was sent just before this screen opened, and the server only
+    // allows another one after about a minute: start the wait now, not after
+    // the first resend, so "Resend" is never offered too early.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _startCooldown();
+    });
+  }
+
+  @override
   void dispose() {
     controller.dispose();
     _cooldownTimer?.cancel();
@@ -138,7 +149,10 @@ class _OtpAuthDialogState extends State<OtpAuthDialog> {
         context.snackBarSuccess('OTP resent');
         _startCooldown();
       } else {
-        context.snackBarError('Failed to resend OTP');
+        // Usually the server's one-a-minute limit: wait before offering again.
+        context.snackBarError(
+            'Could not resend the code yet. Please wait a minute and try again.');
+        _startCooldown();
       }
     });
   }

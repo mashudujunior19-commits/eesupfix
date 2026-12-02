@@ -78,9 +78,15 @@ class ProfileRepository {
   }
 
   Future<Either<EESUpException, bool>> changePhone(String phone) async {
-    final result = await _authRepository.executeFutureWithAuth((id) async {
-      final res = await _profileDataSource.changePhone(id);
-      return res;
+    final result = await _authRepository.executeFutureWithAuth((_) async {
+      return _profileDataSource.changePhone(phone.trim());
+    });
+    return result;
+  }
+
+  Future<Either<EESUpException, bool>> changeEmail(String email) async {
+    final result = await _authRepository.executeFutureWithAuth((_) async {
+      return _profileDataSource.changeEmail(email.trim());
     });
     return result;
   }

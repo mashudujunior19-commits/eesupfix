@@ -167,7 +167,9 @@ class AuthSupabaseDataSource implements IAuthDataSource {
       );
       return true;
     } catch (e) {
-      return false;
+      // Let the real reason (already registered, weak password, rate limit...)
+      // reach the user instead of a bare "failed" (BUG-002).
+      rethrow;
     }
   }
 
@@ -192,7 +194,6 @@ class AuthSupabaseDataSource implements IAuthDataSource {
       await _client.auth.resetPasswordForEmail(email);
       return true;
     } catch (e) {
-      print(e);
       rethrow;
     }
   }

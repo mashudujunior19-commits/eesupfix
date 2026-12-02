@@ -17,6 +17,7 @@ class EESUpoolTypeConverter implements JsonConverter<EESUpoolType, String> {
 enum EESUpoolType {
   trade,
   kasi,
+  kasiConnect,
   interestGroup;
 
   @override
@@ -26,6 +27,8 @@ enum EESUpoolType {
         return 'Trade';
       case EESUpoolType.kasi:
         return 'Kasi';
+      case EESUpoolType.kasiConnect:
+        return 'Kasi Connect';
       case EESUpoolType.interestGroup:
         return 'Interest Group';
     }
@@ -37,6 +40,8 @@ enum EESUpoolType {
         return EESUpoolType.trade;
       case 'Kasi':
         return EESUpoolType.kasi;
+      case 'Kasi Connect':
+        return EESUpoolType.kasiConnect;
       case 'Interest Group':
         return EESUpoolType.interestGroup;
       default:

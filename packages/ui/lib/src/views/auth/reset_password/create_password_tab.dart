@@ -1,4 +1,6 @@
 import 'package:data/auth/repository/auth_repository.dart';
+import 'package:data/utils/eesup_exception.dart';
+import 'package:either_dart/either.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:ui/src/core/extensions/context_alerts_ext.dart';
@@ -64,16 +66,28 @@ class _CreateNewPasswordState extends State<CreateNewPasswordDialog> {
     }
 
     setState(() => _isSubmitting = true);
-    context.loaderOverlay.show();
+    // Kept before the await so the overlay is always taken down, even if this
+    // screen is gone by the time the request returns (BUG-037: a failed reset
+    // left the full-screen loader up and the app looked frozen).
+    final overlay = context.loaderOverlay;
+    final repo = context.read<AuthRepository>();
+    overlay.show();
 
-    final res = await context.read<AuthRepository>().updatePassword(
-          _passwordController.text,
-          email: widget.email,
-          phone: widget.phone,
-        );
+    Either<EESUpException, bool> res;
+    try {
+      res = await repo.updatePassword(
+        _passwordController.text,
+        email: widget.email,
+        phone: widget.phone,
+      );
+    } catch (_) {
+      res = Left(EESUpException(
+          message: 'Failed to update password. Please try again.'));
+    } finally {
+      overlay.hide();
+    }
 
     if (!mounted) return;
-    context.loaderOverlay.hide();
     setState(() => _isSubmitting = false);
 
     res.fold((l) {

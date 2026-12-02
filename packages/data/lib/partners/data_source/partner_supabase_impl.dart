@@ -3,7 +3,6 @@ import 'package:data/partners/data_source/partner_data_source.dart';
 import 'package:data/partners/models/partner.dart';
 import 'package:data/partners/models/partner_application.dart';
 import 'package:data/surveys/models/survey.dart';
-import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PartnerSupabaseImpl implements PartnerDataSource {
@@ -52,29 +51,31 @@ class PartnerSupabaseImpl implements PartnerDataSource {
 
   @override
   Future<int> createPartnerApplications(String userId, String partnerId) async {
-    try {
-      final res = await _client
-          .schema('services')
-          .rpc('create_new_partner_application', params: {
-        '_partner_id': partnerId,
-        '_user_id': userId,
-      });
-      return res;
-    } catch (e) {
-      if (kDebugMode) {
-        print(e);
-      }
-      return 1;
-    }
+    // A failure here used to come back as "1" (a made-up application number),
+    // so the app carried on as if the application had been created (Pack
+    // BUG-089). Let the real error reach the user instead.
+    final res = await _client
+        .schema('services')
+        .rpc('create_new_partner_application', params: {
+      '_partner_id': partnerId,
+      '_user_id': userId,
+    });
+    return res;
   }
 
   @override
   Future<bool> updatePartnerApplications(PartnerApplication application) async {
     try {
-      await _client.schema('services').from('partner_application').update({
-        'survey_responses': application.surveyResponses,
-      }).eq('id', application.id);
-      return true;
+      // .select() returns the rows that were really changed. When the row is
+      // locked or not the member's own, nothing changes and no error is raised,
+      // which used to be reported as a successful save.
+      final updated = await _client
+          .schema('services')
+          .from('partner_application')
+          .update({'survey_responses': application.surveyResponses})
+          .eq('id', application.id)
+          .select('id');
+      return updated.isNotEmpty;
     } catch (e) {
       return false;
     }

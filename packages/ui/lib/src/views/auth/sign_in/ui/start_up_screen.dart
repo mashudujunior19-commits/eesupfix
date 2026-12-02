@@ -48,6 +48,7 @@ class _StartUpScreenState extends State<StartUpScreen>
   late final AnimationController _logo;
   Timer? _holdTimer;
   Timer? _videoGuard;
+  Timer? _stallGuard;
   LandingPhotos _photos = LandingPhotos.none;
   VideoPlayerController? _video;
   bool _videoReady = false;
@@ -107,6 +108,18 @@ class _StartUpScreenState extends State<StartUpScreen>
       controller.addListener(_onVideoTick);
       setState(() => _videoReady = true);
       await controller.play();
+      // A video that starts and then stalls would never reach its end: move
+      // on to the brand screen a little after it should have finished.
+      final length = controller.value.duration;
+      _stallGuard = Timer(
+        (length > Duration.zero ? length : const Duration(seconds: 6)) +
+            const Duration(seconds: 3),
+        () {
+          if (_videoEnded || !mounted) return;
+          _videoEnded = true;
+          _showBrand();
+        },
+      );
     } catch (e) {
       debugPrint('Landing video could not play: $e');
       _startFallbackScene();
@@ -151,6 +164,7 @@ class _StartUpScreenState extends State<StartUpScreen>
   void dispose() {
     _holdTimer?.cancel();
     _videoGuard?.cancel();
+    _stallGuard?.cancel();
     _video?.removeListener(_onVideoTick);
     _video?.dispose();
     _scene.dispose();

@@ -46,7 +46,8 @@ class _KasiliftUpgradeScreenState extends State<KasiliftUpgradeScreen> {
             listener: (context, state) {
               if (state.status == KasiliftUpgradeStatus.success) {
                 context.snackBarSuccess(
-                  'Your organisation is now registered for KasiLift.',
+                  'Your KasiLift request has been sent. We will review your '
+                  'organisation and let you know once it is approved.',
                 );
                 Navigator.of(context).pop(true);
               } else if (state.status == KasiliftUpgradeStatus.failed) {

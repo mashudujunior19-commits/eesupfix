@@ -1,4 +1,5 @@
 import 'package:data/eesupools/models/eesupool.dart';
+import 'package:data/eesupools/models/eesupool_type.dart';
 import 'package:ui/src/core/extensions/context_theme_ext.dart';
 import 'package:ui/src/core/extensions/sizedbox_ext.dart';
 import 'package:ui/src/core/widgets/eesup_form_field.dart';
@@ -156,6 +157,8 @@ class SettingsTab extends StatelessWidget {
                 ],
               ),
             ),
+          // Kasi Connect pools do not split order earnings this way (BUG-021).
+          if (pool.type != EESUpoolType.kasiConnect)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,

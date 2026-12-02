@@ -151,15 +151,17 @@ class EditApplicationScreen extends StatelessWidget {
                 //       ApplicationSurveysFetched(partner),
                 //     );
                 context.snackBarSuccess(
-                    'Form submited, You can continue with the other forms.'
-                    ' if you have done all of them, your application will be '
-                    'reviewd. and feedback will be communicated.');
+                    'Form submitted. You can continue with the other forms.'
+                    ' If you have done all of them, your application will be '
+                    'reviewed and feedback will be communicated.');
                 Navigator.of(context).pop();
               } else if (state is ApplicationSurveysUpdatedFailed) {
                 // context.read<ApplicationSurveysBloc>().add(
                 //       ApplicationSurveysFetched(partner),
                 //     );
-                context.snackBarError("Form not submited");
+                context.snackBarError(
+                    "This form could not be saved. If your application has "
+                    "already been reviewed it can no longer be changed.");
               }
             },
           ),
