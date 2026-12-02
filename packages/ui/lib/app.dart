@@ -45,6 +45,7 @@ import 'package:ui/src/views/auth/sign_in/bloc/auth_bloc.dart';
 import 'package:ui/src/views/finances/allocations/bloc/profit_allocation_bloc.dart';
 import 'package:ui/src/views/finances/wallets/bloc/wallets_bloc.dart';
 import 'package:ui/src/views/notifications/bloc/notifications_bloc.dart';
+import 'package:ui/src/views/notifications/notification_resume_keeper.dart';
 import 'package:ui/src/views/shop/browsing/bloc/products_filter_bloc.dart';
 import 'package:ui/src/views/shop/cart/bloc/cart_bloc.dart';
 
@@ -265,14 +266,25 @@ class MainApp extends StatelessWidget {
             listener: (context, state) async {
               ///This bloc listner is used to listen to the state of the auth bloc
               ///and navigate to the appropriate screen
+              if (state is UnAuthenticated) {
+                // The next person to sign in on this phone must never see the
+                // previous person's notifications.
+                context.read<NotificationsBloc>().add(NotificationsCleared());
+              }
               if (state is UnAuthenticated && !_isOnLanding()) {
                 _appRouter.replaceAll([const SignInRoute()]);
               }
               // Someone has signed in on this device, so it no longer gets
               // the new-user intro.
-              if (state is Authenticated) IntroSeen.markSeen();
+              if (state is Authenticated) {
+                IntroSeen.markSeen();
+                // The stream first started at launch, before anyone had signed
+                // in, so it never delivered. Start it for this user now.
+                context.read<NotificationsBloc>().add(NotificationStreamStarted(reset: true));
+              }
             },
-            child: MaterialApp.router(
+            child: NotificationResumeKeeper(
+              child: MaterialApp.router(
               debugShowCheckedModeBanner: false,
               theme: theme,
               routerConfig: _appRouter.config(),
@@ -305,6 +317,7 @@ class MainApp extends StatelessWidget {
                   ),
                 );
               },
+            ),
             ),
           ),
         ),
