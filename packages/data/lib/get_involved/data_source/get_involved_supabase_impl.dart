@@ -135,13 +135,18 @@ class GetInvolvedSupabaseImpl implements GetInvolvedDataSource {
 
   @override
   Future<ProfileSwitchState> profileSwitchState() async {
+    try {
+      final rows = await client.rpc('get_my_profiles') as List;
+      return ProfileSwitchState.fromProfileRows(rows);
+    } on PostgrestException catch (e) {
+      // A database that doesn't have several businesses yet has no
+      // get_my_profiles: fall back to its single-business answer.
+      if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+    }
     final rows = await client.rpc('get_profile_switch_state') as List;
     if (rows.isEmpty) return ProfileSwitchState.unavailable;
-    final row = Map<String, dynamic>.from(rows.first as Map);
-    return ProfileSwitchState(
-      available: (row['available'] as bool?) ?? false,
-      businessActive: row['active_profile'] == 'business',
-      businessName: row['business_name'] as String?,
+    return ProfileSwitchState.fromLegacyRow(
+      Map<String, dynamic>.from(rows.first as Map),
     );
   }
 
@@ -160,14 +165,23 @@ class GetInvolvedSupabaseImpl implements GetInvolvedDataSource {
   /// and swaps the app's session, so wallets, orders, KasiPools, addresses,
   /// baskets and notifications are the business's own.
   @override
-  Future<ProfileSwitchState> switchProfile({required bool toBusiness}) async {
+  Future<ProfileSwitchState> switchProfile({
+    required bool toBusiness,
+    String? businessId,
+    bool fromBusiness = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final ownSession = client.auth.currentSession;
 
     Map<String, dynamic> answer;
     try {
-      final res = await client.functions.invoke('switch-profile',
-          body: {'to': toBusiness ? 'business' : 'individual'});
+      final res = await client.functions.invoke('switch-profile', body: {
+        'to': toBusiness ? 'business' : 'individual',
+        // An empty id comes from a database without several businesses: the
+        // function then uses the first business, as it always did.
+        if (toBusiness && businessId != null && businessId.isNotEmpty)
+          'business_id': businessId,
+      });
       answer = res.data is Map
           ? Map<String, dynamic>.from(res.data as Map)
           : <String, dynamic>{};
@@ -182,7 +196,9 @@ class GetInvolvedSupabaseImpl implements GetInvolvedDataSource {
 
     final tokenHash = answer['token_hash'] as String?;
     if (tokenHash != null) {
-      if (toBusiness && ownSession?.refreshToken != null) {
+      // Keep the PERSON's session for the way back. Going from one business to
+      // another must not replace it with the first business's session.
+      if (toBusiness && !fromBusiness && ownSession?.refreshToken != null) {
         await prefs.setString(ownerSessionKey, ownSession!.refreshToken!);
       }
       await client.auth

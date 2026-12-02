@@ -51,9 +51,17 @@ abstract class GetInvolvedDataSource {
   /// Whether this account may switch profiles, and which one is active.
   Future<ProfileSwitchState> profileSwitchState();
 
-  /// Switches to the Business profile ([toBusiness]) or back to the Individual
+  /// Switches to a Business profile ([toBusiness]) or back to the Individual
   /// one. Only allowed once a Get Involved application is approved.
-  Future<ProfileSwitchState> switchProfile({required bool toBusiness});
+  ///
+  /// [businessId] is the business to switch to (a [BusinessSummary.id]); without
+  /// it the first business is used. [fromBusiness] says a business is in use
+  /// now, so the person's own session is not saved over by a business's.
+  Future<ProfileSwitchState> switchProfile({
+    required bool toBusiness,
+    String? businessId,
+    bool fromBusiness = false,
+  });
 
   /// Creates the business account ahead of time (and wakes the switch
   /// function), so the first switch is quick. Safe to call repeatedly.

@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:bootstrap_icons/bootstrap_icons.dart';
+import 'package:data/notifications/models/notification.dart' as not;
 import 'package:data/role_assignments/models/role_assigned_order.dart';
 import 'package:data/role_assignments/repository/role_assignments_repository.dart';
 import 'package:data/utils/eesup_exception.dart';
@@ -13,6 +14,7 @@ import 'package:ui/src/core/utils/date_formatter.dart';
 import 'package:ui/src/core/widgets/fullscreen_error_widget.dart';
 import 'package:ui/src/core/widgets/fullscreen_loading_shimmer.dart';
 import 'package:ui/src/views/kasipreneur/ui/kasipreneur_tab.dart';
+import 'package:ui/src/views/notifications/bloc/notifications_bloc.dart';
 
 /// "Role Assigned Orders" in My Economy: the KasiPool orders the user has a
 /// role on (opening each one's checklist) and the KasiPreneurs they run.
@@ -56,14 +58,41 @@ class _KasiPoolRoleOrders extends StatefulWidget {
   State<_KasiPoolRoleOrders> createState() => _KasiPoolRoleOrdersState();
 }
 
-class _KasiPoolRoleOrdersState extends State<_KasiPoolRoleOrders> {
+class _KasiPoolRoleOrdersState extends State<_KasiPoolRoleOrders>
+    with WidgetsBindingObserver {
   late Future<Either<EESUpException, List<RoleAssignedOrder>>> _future;
+
+  /// Role-assignment notifications already accounted for, so only a new one
+  /// triggers a refresh.
+  final Set<int> _knownRoleNotifications = {};
 
   @override
   void initState() {
     super.initState();
     _future = _fetch();
+    WidgetsBinding.instance.addObserver(this);
+    final current = context.read<NotificationsBloc>().state;
+    if (current is NotificationsStreaming) {
+      _knownRoleNotifications.addAll(_roleNotificationIds(current));
+    }
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // A role given while the app was in the background shows up on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) _refresh();
+  }
+
+  Set<int> _roleNotificationIds(NotificationsStreaming state) => {
+        for (final n in state.notifications)
+          if (n.type == not.NotificationType.roleAssigned) n.id,
+      };
 
   Future<Either<EESUpException, List<RoleAssignedOrder>>> _fetch() =>
       context.read<RoleAssignmentsRepository>().fetchMyRoleAssignedOrders();
@@ -76,6 +105,21 @@ class _KasiPoolRoleOrdersState extends State<_KasiPoolRoleOrders> {
 
   @override
   Widget build(BuildContext context) {
+    // Being made a receiver / packer / dispatcher sends a notification: the
+    // list updates as soon as it arrives instead of on the next pull-to-refresh.
+    return BlocListener<NotificationsBloc, NotificationsState>(
+      listener: (context, state) {
+        if (state is! NotificationsStreaming) return;
+        final ids = _roleNotificationIds(state);
+        final fresh = ids.difference(_knownRoleNotifications);
+        _knownRoleNotifications.addAll(ids);
+        if (fresh.isNotEmpty) _refresh();
+      },
+      child: _buildList(context),
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
     return FutureBuilder(
       future: _future,
       builder: (context, snapshot) {

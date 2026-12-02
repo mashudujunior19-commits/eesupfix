@@ -120,9 +120,15 @@ class GetInvolvedRepository {
   /// allows the Business profile after an approved Get Involved application.
   Future<Either<EESUpException, ProfileSwitchState>> switchProfile({
     required bool toBusiness,
+    String? businessId,
+    bool fromBusiness = false,
   }) {
     return authRepository.executeFutureWithAuth((_) {
-      return dataSource.switchProfile(toBusiness: toBusiness);
+      return dataSource.switchProfile(
+        toBusiness: toBusiness,
+        businessId: businessId,
+        fromBusiness: fromBusiness,
+      );
     });
   }
 

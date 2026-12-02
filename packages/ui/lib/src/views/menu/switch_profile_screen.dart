@@ -47,22 +47,30 @@ class _SwitchProfileScreenState extends State<SwitchProfileScreen> {
     );
   }
 
-  String get _individualName {
+  /// The person's own name. While a business is in use the profile in the
+  /// app is the business's (no personal name), so the server's answer is used.
+  String _individualName(ProfileSwitchState state) {
     final n = [widget.profile.firstName, widget.profile.lastName]
         .whereType<String>()
         .join(' ')
         .trim();
-    return n.isEmpty ? 'My individual profile' : n;
+    if (n.isNotEmpty) return n;
+    return state.ownerName ?? 'My individual profile';
   }
 
-  Future<void> _switchTo({required bool business}) async {
+  /// Switches to [business], or back to the individual profile when null.
+  Future<void> _switchTo({BusinessSummary? business}) async {
     final state = _state;
-    if (state == null || _busy || state.businessActive == business) return;
+    if (state == null || _busy) return;
+    final toBusiness = business != null;
+    if (business != null ? business.active : !state.businessActive) return;
 
     final confirmed = await context.confirmAction(
-      business ? 'Switch to your business profile?' : 'Switch to your individual profile?',
-      business
-          ? 'You will use TOWRIS as ${state.businessName ?? 'your business'}. '
+      business != null
+          ? 'Switch to ${business.name}?'
+          : 'Switch to your individual profile?',
+      business != null
+          ? 'You will use TOWRIS as ${business.name}. '
               'The business has its own wallets, orders, KasiPools, addresses '
               'and notifications, and follows the Corporate rules. Nothing of '
               'yours is lost; switch back at any time.'
@@ -73,9 +81,11 @@ class _SwitchProfileScreenState extends State<SwitchProfileScreen> {
     if (!confirmed || !mounted) return;
 
     setState(() => _busy = true);
-    final result = await context
-        .read<GetInvolvedRepository>()
-        .switchProfile(toBusiness: business);
+    final result = await context.read<GetInvolvedRepository>().switchProfile(
+          toBusiness: toBusiness,
+          businessId: business?.id,
+          fromBusiness: state.businessActive,
+        );
     if (!mounted) return;
 
     final failure = result.fold((e) => e.message, (_) => null);
@@ -93,8 +103,8 @@ class _SwitchProfileScreenState extends State<SwitchProfileScreen> {
         .fold((l) => null, (r) => r);
     if (fresh != null) bloc.add(ProfileReloaded(fresh));
     if (!mounted) return;
-    context.snackBarSuccess(business
-        ? 'You are now using your business profile.'
+    context.snackBarSuccess(business != null
+        ? 'You are now using ${business.name}.'
         : 'You are now using your individual profile.');
     // This screen was pushed on top of the router, so close it first; then
     // rebuild Home from scratch (not reuse the existing one) so every tab
@@ -135,18 +145,27 @@ class _SwitchProfileScreenState extends State<SwitchProfileScreen> {
                           const SizedBox(height: 16),
                           _ProfileOption(
                             icon: IconlyBold.profile,
-                            title: _individualName,
+                            title: _individualName(state),
                             subtitle: 'Individual profile',
                             active: !state.businessActive,
-                            onTap: () => _switchTo(business: false),
+                            onTap: () => _switchTo(),
                           ),
-                          const SizedBox(height: 12),
-                          _ProfileOption(
-                            icon: MdiIcons.officeBuildingOutline,
-                            title: state.businessName ?? 'My business',
-                            subtitle: 'Business profile',
-                            active: state.businessActive,
-                            onTap: () => _switchTo(business: true),
+                          for (final b in state.businesses) ...[
+                            const SizedBox(height: 12),
+                            _ProfileOption(
+                              icon: MdiIcons.officeBuildingOutline,
+                              title: b.name,
+                              subtitle: 'Business profile',
+                              active: b.active,
+                              onTap: () => _switchTo(business: b),
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          Text(
+                            '${state.businesses.length} of '
+                            '${ProfileSwitchState.maxBusinesses} businesses',
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.bodySmall,
                           ),
                           if (_busy)
                             const Padding(

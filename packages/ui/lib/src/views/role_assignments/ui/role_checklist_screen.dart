@@ -1,8 +1,12 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:data/auth/repository/auth_repository.dart';
+import 'package:data/kasipool_timeline/kasipool_timeline_repository.dart';
 import 'package:data/role_assignments/repository/role_assignments_repository.dart';
 import 'package:data/utils/eesup_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ui/src/core/extensions/bg_image_deco_ext.dart';
 import 'package:ui/src/core/extensions/context_alerts_ext.dart';
 import 'package:ui/src/core/extensions/context_theme_ext.dart';
@@ -41,6 +45,13 @@ class RoleChecklistScreen extends StatelessWidget {
   bool get _isDispatcher =>
       orderId != null && (role ?? '').toLowerCase().contains('dispatcher');
 
+  /// A Packer & Dispatcher must finish packing first (the server only issues
+  /// the PIN then); a Dispatcher who doesn't pack can enter it whenever.
+  bool _canEnterPin(RoleChecklistLoaded state) {
+    final packs = (role ?? '').toLowerCase().contains('packer');
+    return !packs || state.packingComplete || state.allChecked;
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -48,6 +59,10 @@ class RoleChecklistScreen extends StatelessWidget {
         context.read<RoleAssignmentsRepository>(),
         eesupoolOrderId,
         orderId,
+        timeline: KasiPoolTimelineRepository(
+          context.read<AuthRepository>(),
+          GetIt.I.get<SupabaseClient>(),
+        ),
       )..load(),
       child: Scaffold(
         appBar: AppBar(
@@ -85,6 +100,11 @@ class RoleChecklistScreen extends StatelessWidget {
                           role: role,
                           checked: state.checkedCount,
                           total: state.items.length,
+                          status: state.collected
+                              ? 'Handed over to the customer'
+                              : state.packingComplete
+                                  ? 'Packing complete'
+                                  : null,
                         ),
                         // Bulk-order receivers (not packers etc.) also get the
                         // "Order Received" checklist once the warehouse has
@@ -101,10 +121,12 @@ class RoleChecklistScreen extends StatelessWidget {
                               side: BorderSide(color: Colors.grey.shade200),
                             ),
                             child: CheckboxListTile(
-                              value: item.isChecked,
-                              onChanged: (_) => context
-                                  .read<RoleChecklistCubit>()
-                                  .toggle(item),
+                              value: state.isTicked(item),
+                              onChanged: state.locked
+                                  ? null
+                                  : (_) => context
+                                      .read<RoleChecklistCubit>()
+                                      .toggle(item),
                               secondary: SafeNetworkImage(
                                 item.imageUrl,
                                 width: 44,
@@ -114,7 +136,7 @@ class RoleChecklistScreen extends StatelessWidget {
                               title: Text(
                                 item.name,
                                 style: context.textTheme.labelMedium?.copyWith(
-                                  decoration: item.isChecked
+                                  decoration: state.isTicked(item)
                                       ? TextDecoration.lineThrough
                                       : null,
                                 ),
@@ -130,16 +152,37 @@ class RoleChecklistScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                        if (_isDispatcher) ...[
+                        // Asked for once: after the PIN is accepted the order is
+                        // collected and this button is gone for good.
+                        if (_isDispatcher && !state.collected) ...[
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
-                            onPressed: () => context.showBottomSheetDialog(
-                              child: CollectionPinEntryDialog(orderId: orderId!),
-                            ),
+                            onPressed: _canEnterPin(state)
+                                ? () async {
+                                    final cubit =
+                                        context.read<RoleChecklistCubit>();
+                                    final done =
+                                        await context.showBottomSheetDialog(
+                                      child: CollectionPinEntryDialog(
+                                          orderId: orderId!),
+                                    );
+                                    if (done == true) cubit.markCollected();
+                                  }
+                                : null,
                             icon: const Icon(Icons.pin_outlined),
                             label: const Text(
                                 "Confirm collection with the customer's PIN"),
                           ),
+                          if (!_canEnterPin(state))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                'Tick every item first. The customer\'s PIN is '
+                                'issued once packing is complete.',
+                                textAlign: TextAlign.center,
+                                style: context.textTheme.bodySmall,
+                              ),
+                            ),
                         ],
                         const SizedBox(height: 16),
                         Card(
@@ -174,11 +217,15 @@ class _Header extends StatelessWidget {
     required this.role,
     required this.checked,
     required this.total,
+    this.status,
   });
 
   final String? role;
   final int checked;
   final int total;
+
+  /// "Packing complete" / "Handed over to the customer", when it applies.
+  final String? status;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +241,9 @@ class _Header extends StatelessWidget {
             ),
           const SizedBox(height: 6),
           Text(
-            '$checked of $total items checked',
+            status == null
+                ? '$checked of $total items checked'
+                : '$checked of $total items checked  ·  $status',
             style: context.textTheme.bodySmall,
           ),
           const SizedBox(height: 6),

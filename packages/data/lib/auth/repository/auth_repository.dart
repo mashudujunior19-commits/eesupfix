@@ -339,6 +339,7 @@ class AuthRepository {
   ) async* {
     if (sessionId == null) {
       yield Left(EESUpAuthException(message: 'You must be signed in.'));
+      return;
     }
 
     Stream<Either<EESUpException, T>> stream = EESUpException.guardStream(
