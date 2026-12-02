@@ -176,6 +176,15 @@ class WalletsRepository {
     );
   }
 
+  /// Pending order earnings for one wallet (0 when there are none, or when
+  /// the lookup fails: it only adds a note to the wallet screen).
+  Future<double> fetchPendingEarnings(int walletId) async {
+    final result = await _authRepo.executeFutureWithAuth((_) async {
+      return _dataSource.fetchPendingEarnings();
+    });
+    return result.fold((_) => 0.0, (m) => m[walletId] ?? 0.0);
+  }
+
   Future<Either<EESUpException, WalletBalance>> fetchWalletBalances(
       String walletType) async {
     try {

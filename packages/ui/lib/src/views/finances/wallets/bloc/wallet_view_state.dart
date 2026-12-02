@@ -14,7 +14,11 @@ final class WalletViewLoaded extends WalletViewState {
   final Wallet wallet;
   final List<Transaction> transactions;
   final WalletBalance balance;
-  WalletViewLoaded(this.wallet, this.transactions, this.balance);
+
+  /// Earnings waiting for their order to complete (not spendable).
+  final double pending;
+  WalletViewLoaded(this.wallet, this.transactions, this.balance,
+      {this.pending = 0});
 }
 
 class WalletBalancesLoaded extends WalletViewState {

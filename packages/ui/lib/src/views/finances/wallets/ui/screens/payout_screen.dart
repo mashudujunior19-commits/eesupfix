@@ -14,6 +14,11 @@ import 'package:data/utils/double_ext.dart';
 @RoutePage()
 class PayoutScreen extends StatelessWidget {
   PayoutScreen({super.key, required this.wallet});
+
+  /// The smallest payout that can be requested (the database enforces the
+  /// same figure, system_configs min_payout_amount).
+  static const double minimumPayout = 500;
+
   final Wallet wallet;
   final bankController = TextEditingController();
   final accountNumberController = TextEditingController();
@@ -93,7 +98,19 @@ class PayoutScreen extends StatelessWidget {
                         return;
                       }
 
-                      final amount = double.parse(amountController.text);
+                      final amount =
+                          double.tryParse(amountController.text.trim());
+                      if (amount == null || amount <= 0) {
+                        context.snackBarError('Enter a valid amount.');
+                        return;
+                      }
+
+                      if (amount < minimumPayout) {
+                        context.snackBarError(
+                          'The minimum payout is R${minimumPayout.toStringAsFixed(0)}.',
+                        );
+                        return;
+                      }
 
                       if (amount > wallet.balance) {
                         context.snackBarError(
@@ -101,6 +118,18 @@ class PayoutScreen extends StatelessWidget {
                         );
                         return;
                       }
+
+                      final confirmed = await context.confirmAction(
+                        'Request this payout?',
+                        'R${amount.toStringAsFixed(2)} will be taken from your '
+                            'wallet now and paid to ${accHolderController.text} '
+                            '(${bankController.text}, account '
+                            '${accountNumberController.text}). Check the bank '
+                            'details: a payout to the wrong account cannot be '
+                            'undone.',
+                        confirmText: 'Request payout',
+                      );
+                      if (!confirmed || !context.mounted) return;
 
                       context.loaderOverlay.show();
                       final results = await context
@@ -114,7 +143,7 @@ class PayoutScreen extends StatelessWidget {
                               branchCode: branchCodeController.text,
                               id: 0,
                               accHolder: accHolderController.text,
-                              amount: double.parse(amountController.text),
+                              amount: amount,
                               walletId: wallet.id,
                             ),
                           );
@@ -125,12 +154,12 @@ class PayoutScreen extends StatelessWidget {
                       }, (r) {
                         if (r) {
                           context.snackBarSuccess(
-                            'Payout was submited, it will be proccessed to and then paid out to your nominated bank.',
+                            'Payout requested. It will be processed and then paid to your nominated bank account.',
                           );
                           Navigator.of(context).pop(true);
                         } else {
                           context.snackBarError(
-                            'Payout form could not be submited.',
+                            'Payout form could not be submitted.',
                           );
                         }
                       });

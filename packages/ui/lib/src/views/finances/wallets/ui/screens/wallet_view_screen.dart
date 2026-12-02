@@ -165,13 +165,9 @@ class WalletViewScreen extends StatelessWidget {
                                     balance: balance,
                                     // Earnings waiting for their KasiPool
                                     // order to complete: shown, not usable.
-                                    pending: transactions
-                                        .where((t) =>
-                                            !t.vested &&
-                                            t.cancelledAt == null &&
-                                            t.value > 0)
-                                        .fold<double>(
-                                            0, (sum, t) => sum + t.value),
+                                    // Only money tracked against an order
+                                    // counts (never a withdrawal or bonus).
+                                    pending: state.pending,
                                   ),
                                   _Transact(
                                     wallet: wallet,
@@ -438,29 +434,15 @@ class _BalanceCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Balance",
-          style: context.textTheme.labelMedium!.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          balance.totalBalance! < 0
-              ? '- R${balance.totalBalance!.toRounded().substring(1)}'
-              : 'R${balance.totalBalance!.toRounded()}',
-          style: context.textTheme.labelLarge!.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 25,
-            color: balance.totalBalance! < 0 ? Colors.red : Colors.black,
-          ),
-        ),
-        Text(
           "Available balance",
           style: context.textTheme.labelMedium!.copyWith(
             fontWeight: FontWeight.w600,
             fontSize: 16,
           ),
+        ),
+        Text(
+          'Money you can spend or withdraw',
+          style: context.textTheme.labelSmall,
         ),
         const SizedBox(height: 5),
         Text(
@@ -470,6 +452,7 @@ class _BalanceCard extends StatelessWidget {
           style: context.textTheme.labelLarge!.copyWith(
             fontWeight: FontWeight.w600,
             fontSize: 25,
+            color: balance.availableBalance! < 0 ? Colors.red : Colors.black,
           ),
         ),
         if (pending > 0) ...[

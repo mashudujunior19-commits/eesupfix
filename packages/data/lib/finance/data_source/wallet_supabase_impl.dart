@@ -178,6 +178,20 @@ class WalletSupabaseImpl implements WalletDataSource {
   }
 
   @override
+  Future<Map<int, double>> fetchPendingEarnings() async {
+    try {
+      final rows = await _client.schema('finances').rpc('get_my_pending_earnings')
+          as List;
+      return {
+        for (final r in rows)
+          (r['wallet_id'] as num).toInt(): (r['pending'] as num).toDouble(),
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
+  @override
   Future<WalletBalance?> fetchWalletBalances(
       String userId, String walletType) async {
     try {

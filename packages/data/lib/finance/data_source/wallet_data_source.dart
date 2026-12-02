@@ -37,6 +37,11 @@ abstract class WalletDataSource {
 
   Future<WalletBalance?> fetchWalletBalances(String userId, String walletType);
 
+  /// Money still waiting for its KasiPool/EESUpreneur order to complete, per
+  /// wallet id. Only earnings tracked against an order count; a withdrawal or
+  /// a bonus is never pending in this sense.
+  Future<Map<int, double>> fetchPendingEarnings();
+
   /// Approved KasiLift Organisations a Social wallet may send to.
   Future<List<KasiliftOrganisation>> fetchKasiliftOrganisations();
 

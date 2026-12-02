@@ -77,8 +77,10 @@ class WalletViewBloc extends Bloc<WalletViewEvent, WalletViewState> {
         (b) => b,
       );
 
+      final pending = await _walletsRepository.fetchPendingEarnings(wallet.id);
+
       if (!emit.isDone) {
-        emit(WalletViewLoaded(wallet, transactions, balance));
+        emit(WalletViewLoaded(wallet, transactions, balance, pending: pending));
       }
     });
 
