@@ -10,6 +10,7 @@ import 'package:ui/src/views/orders/tracking/bloc/order_tracking_bloc.dart';
 import 'package:ui/src/views/orders/tracking/ui/collection_pin_widgets.dart';
 import 'package:ui/src/views/orders/tracking/ui/confirm_order_collection.dart';
 import 'package:ui/src/views/orders/tracking/ui/order_secret_pin_dialog.dart';
+import 'package:ui/src/views/orders/tracking/ui/pool_order_journey.dart';
 import 'package:ui/src/views/orders/tracking/ui/status_tile.dart';
 import 'package:ui/src/views/pool_progress/ui/pool_progress_timeline.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +42,14 @@ class TrackStatuses extends StatelessWidget {
 
   bool get isCollected => order.collectedAt != null;
 
+  /// The customer of a KasiPool order sees the stage-by-stage timeline
+  /// (placed, warehouse, KasiPool, ready for collection, collected). Packers
+  /// and dispatchers keep their action tiles.
+  bool get useJourney =>
+      isPoolOrder &&
+      privilage == OrderEditPrivilage.owner &&
+      order.cancelledAt == null;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -69,13 +78,18 @@ class TrackStatuses extends StatelessWidget {
               Text('Track', style: Theme.of(context).textTheme.labelMedium),
             ],
           ),
+          if (useJourney)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: PoolOrderJourney(order: order),
+            ),
           StatusTile(
             status: OrderStatus.placed,
             date: order.placedAt,
             onChanged: (status) {},
             label: 'Order Placed',
             icon: Icons.done,
-            isVisible: order.cancelledAt == null,
+            isVisible: order.cancelledAt == null && !useJourney,
           ),
           StatusTile(
             status: OrderStatus.packaged,
@@ -127,7 +141,7 @@ class TrackStatuses extends StatelessWidget {
               }
             }(),
             icon: MdiIcons.packageVariantPlus,
-            isVisible: order.cancelledAt == null,
+            isVisible: order.cancelledAt == null && !useJourney,
             canEdit: !isPoolOrder &&
                 order.placedAt != null &&
                 order.readyAt == null &&
@@ -175,7 +189,7 @@ class TrackStatuses extends StatelessWidget {
             },
             label: isPoolOrder ? 'Ready for collection' : 'Ready for dispatching',
             icon: MdiIcons.packageVariantClosedCheck,
-            isVisible: order.cancelledAt == null,
+            isVisible: order.cancelledAt == null && !useJourney,
             // Pool orders become Ready when their packing checklist is done.
             canEdit: !isPoolOrder &&
                 order.packagedAt != null &&
@@ -208,7 +222,7 @@ class TrackStatuses extends StatelessWidget {
             }(),
             isLast: true,
             icon: Icons.done_all,
-            isVisible: order.cancelledAt == null,
+            isVisible: order.cancelledAt == null && !useJourney,
             canEdit: false,
             onTap: () {
               if (isPoolOrder) {
@@ -284,9 +298,9 @@ class TrackStatuses extends StatelessWidget {
               refreshKey:
                   '${order.status}|${order.packagedAt}|${order.readyAt}|${order.collectedAt}',
             ),
-          if (order.eesupoolOrderId != null)
+          if (order.eesupoolOrderId != null && !useJourney)
             PoolProgressTimeline(eesupoolOrderId: order.eesupoolOrderId!),
-          if (order.eesupoolOrderId != null) ...[
+          if (order.eesupoolOrderId != null && !useJourney) ...[
             const Divider(height: 24),
             KasiPoolOrderTimeline(
               eesupoolOrderId: order.eesupoolOrderId!,
