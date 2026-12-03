@@ -57,7 +57,8 @@ void main() {
       final offer = HamperOffer.fromJson(_json());
       expect(offer.price, 250);
       expect(offer.saving, 60.5);
-      expect(offer.itemCount, 2);
+      // 2 x Rice + 1 x Sugar: units, not lines (hampers block, Pack BUG-066 to 075).
+      expect(offer.itemCount, 3);
       expect(offer.freeItemCount, 1);
       expect(offer.quantities, {1: 2, 2: 1});
       expect(offer.canBuy, isTrue);

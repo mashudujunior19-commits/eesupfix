@@ -41,6 +41,7 @@ class _MenuTabState extends State<MenuTab> {
   // Whose switch state is loaded (or loading), so it is re-read when a
   // different account signs in, and retried if the first read failed.
   String? _switchStateFor;
+  int _switchRetries = 0;
 
   @override
   void initState() {
@@ -57,8 +58,17 @@ class _MenuTabState extends State<MenuTab> {
     final state = result.fold((_) => null, (s) => s);
     if (state == null) {
       _switchStateFor = null; // try again on the next build
+      // A slow or dropped connection must not leave the Switch Profile tile
+      // hidden: keep retrying for a while (BUG-080).
+      if (_switchRetries < 6) {
+        _switchRetries++;
+        Future.delayed(const Duration(seconds: 4), () {
+          if (mounted && _switchState == null) _loadSwitchState();
+        });
+      }
       return;
     }
+    _switchRetries = 0;
     // Get the business account ready while the menu is open, so tapping
     // Switch Profile does not wait for it to be created.
     if (state.available && !state.businessActive) {
@@ -163,6 +173,7 @@ class _MenuTabState extends State<MenuTab> {
                 Builder(builder: (context) {
                   return EditProfileButton(
                     profile: profile,
+                    loading: _switchState == null,
                     businessMode: _switchState?.businessActive == true,
                     business:
                         _switchState?.businessActive == true ? _business : null,

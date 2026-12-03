@@ -71,7 +71,8 @@ class OrderReceiverScreen extends StatelessWidget {
                       onPressed: () {
                         context
                             .showBottomSheetDialog(
-                                child: SelectMemberDialog(pool: pool))
+                                child: SelectMemberDialog(
+                                    pool: pool, forRole: true))
                             .then((value) {
                           if (value != null) {
                             if (value is EESUpoolMember) {

@@ -116,10 +116,13 @@ class ShoppingSupabaseImp implements ShoppingDataSource {
   }
 
   @override
-  Future<bool> addProductToBasket(String basketId, int productId) async {
+  Future<bool> addProductToBasket(String basketId, int productId,
+      {int quantity = 1}) async {
     await _client.schema('public').rpc('add_product_to_basket', params: {
       '_basket_id': basketId,
       '_product_id': productId,
+      // The three-argument overload adds a whole quantity at once.
+      if (quantity != 1) '_product_quantity': quantity,
     });
     return true;
   }

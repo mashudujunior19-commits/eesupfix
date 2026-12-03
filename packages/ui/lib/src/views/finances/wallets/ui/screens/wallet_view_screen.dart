@@ -249,6 +249,11 @@ class _Transact extends StatelessWidget {
   final Wallet wallet;
   final double availableBalance;
 
+  /// The wallet as the Transfer and Payout screens should see it: carrying the
+  /// same available balance this screen shows, not the stored `balance`
+  /// column, which can drift from the transaction history.
+  Wallet get _forActions => wallet.copyWith(balance: availableBalance);
+
   void _refresh(BuildContext context) {
     context.read<WalletViewBloc>().add(WalletViewFetched(wallet.id));
   }
@@ -330,7 +335,7 @@ class _Transact extends StatelessWidget {
         return [
           PopupMenuItem(
             onTap: () {
-              context.router.push(TransferRoute(wallet: wallet)).then(
+              context.router.push(TransferRoute(wallet: _forActions)).then(
                 (value) {
                   _refresh(context);
                 },
@@ -349,7 +354,7 @@ class _Transact extends StatelessWidget {
           if (wallet.canRequestPayout)
             PopupMenuItem(
               onTap: () {
-                context.router.push(PayoutRoute(wallet: wallet)).then(
+                context.router.push(PayoutRoute(wallet: _forActions)).then(
                   (value) {
                     _refresh(context);
                   },

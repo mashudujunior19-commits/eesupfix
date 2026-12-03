@@ -46,10 +46,16 @@ class HamperOffer {
   final String? productName;
   final String? productImageUrl;
 
-  bool get canBuy => available && productId != null;
+  /// An expired hamper cannot be bought, even if the list on screen is stale
+  /// (hampers block, Pack BUG-066 to 075).
+  bool get isExpired => (daysLeft() ?? 0) < 0;
 
-  int get itemCount => items.length;
-  int get freeItemCount => items.where((i) => i.isFree).length;
+  bool get canBuy => available && productId != null && !isExpired;
+
+  /// Units inside the hamper, not lines: 3 tins on one line count as 3.
+  int get itemCount => items.fold(0, (sum, i) => sum + i.quantity);
+  int get freeItemCount =>
+      items.where((i) => i.isFree).fold(0, (sum, i) => sum + i.quantity);
 
   /// Quantity of each product inside the hamper, by product id.
   Map<int, int> get quantities => {for (final i in items) i.productId: i.quantity};

@@ -297,4 +297,12 @@ class OrdersSupabaseImpl implements OrdersDataSource {
       return false;
     }
   }
+
+  @override
+  Future<bool> cancelUnpaidOrder(int orderId) async {
+    final result = await _client
+        .schema('sales')
+        .rpc('cancel_unpaid_order', params: {'_order_id': orderId});
+    return result == true;
+  }
 }

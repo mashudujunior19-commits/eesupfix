@@ -53,4 +53,8 @@ abstract class OrdersDataSource {
   Future<List<OrderProduct>> fetchOrderProducts(int orderId);
 
   Future<bool> updateOrderStatus(int orderId, OrderStatus status);
+
+  /// Cancels an order that is still waiting for an online payment that failed
+  /// or was abandoned (BUG-031). False if it can no longer be cancelled.
+  Future<bool> cancelUnpaidOrder(int orderId);
 }

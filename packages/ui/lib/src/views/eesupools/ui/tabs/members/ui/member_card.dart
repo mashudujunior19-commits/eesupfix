@@ -39,7 +39,8 @@ class MemberCard extends StatelessWidget {
           () {
             if (pool.memberId == member.memberId) {
               context.snackBarSuccess(
-                'You can not view or modify your own settings.',
+                'This is you. Your own role and membership cannot be changed '
+                'here; ask another admin if something needs to change.',
               );
               return;
             }

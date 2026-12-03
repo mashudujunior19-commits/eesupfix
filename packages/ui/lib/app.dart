@@ -234,16 +234,6 @@ class MainApp extends StatelessWidget {
             )..add(ProfitAllocationsFetched()),
           ),
           BlocProvider(
-            create: (context) => ProfileBloc(
-              ProfileRepository(
-                context.read<AuthRepository>(),
-                ProfileSupabaseImpl(
-                  GetIt.I.get<SupabaseClient>(),
-                ),
-              ),
-            ),
-          ),
-          BlocProvider(
               create: (context) =>
                   CartBloc(context.read<ShoppingRepository>())),
           BlocProvider(

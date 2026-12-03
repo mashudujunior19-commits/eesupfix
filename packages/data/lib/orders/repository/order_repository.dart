@@ -142,4 +142,15 @@ class OrderRepository {
     });
     return result;
   }
+
+  /// Cancels the customer's own order that is still waiting for an online
+  /// payment that failed or was abandoned, and releases its unconfirmed wallet
+  /// entries. Returns false when the order can no longer be cancelled (already
+  /// paid or placed).
+  Future<Either<EESUpException, bool>> cancelUnpaidOrder(int orderId) async {
+    final result = await _authRepository.executeFutureWithAuth((_) async {
+      return _ordersDataSource.cancelUnpaidOrder(orderId);
+    });
+    return result;
+  }
 }

@@ -12,8 +12,12 @@ class KasiPoolTimeline {
     required this.orders,
     this.deliveredAt,
     this.closesAt,
+    this.poolCollectedCount,
+    this.poolActiveCount,
   });
 
+  final int? poolCollectedCount;
+  final int? poolActiveCount;
   final int eesupoolOrderId;
   final String eesupoolName;
   final String status;
@@ -41,8 +45,13 @@ class KasiPoolTimeline {
 
   bool get isCompleted => stage == 'pool_order_completed';
 
-  int get collectedCount => orders.where((o) => o.status == 'Collected').length;
-  int get activeCount => orders.where((o) => o.status != 'Cancelled').length;
+  /// Pool-wide totals from the server (Pack BUG-061); [orders] only holds the
+  /// member orders this viewer may see, so it is just the fallback.
+  int get collectedCount =>
+      poolCollectedCount ??
+      orders.where((o) => o.status == 'Collected').length;
+  int get activeCount =>
+      poolActiveCount ?? orders.where((o) => o.status != 'Cancelled').length;
 
   factory KasiPoolTimeline.fromJson(Map<String, dynamic> json) {
     final pool = Map<String, dynamic>.from(json['pool_order'] as Map? ?? {});
@@ -55,6 +64,8 @@ class KasiPoolTimeline {
       stage: (json['stage'] ?? 'open') as String,
       stageLabel: (json['stage_label'] ?? '') as String,
       isAdmin: json['is_admin'] == true,
+      poolCollectedCount: (json['collected_count'] as num?)?.toInt(),
+      poolActiveCount: (json['active_count'] as num?)?.toInt(),
       // Newest first, wherever the timeline is shown: this is the one place
       // events are read, so every screen gets the same order.
       events: newestFirst(((json['events'] as List?) ?? [])

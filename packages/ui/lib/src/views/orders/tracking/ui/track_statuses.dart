@@ -15,7 +15,9 @@ import 'package:ui/src/views/orders/tracking/ui/status_tile.dart';
 import 'package:ui/src/views/pool_progress/ui/pool_progress_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class TrackStatuses extends StatelessWidget {
   const TrackStatuses({
@@ -41,6 +43,10 @@ class TrackStatuses extends StatelessWidget {
   bool get isPoolOrder => order.eesupoolOrderId != null;
 
   bool get isCollected => order.collectedAt != null;
+
+  /// The signed-in user placed this order, whatever role they hold on it.
+  bool get isMyOrder =>
+      GetIt.I.get<SupabaseClient>().auth.currentUser?.id == order.customerId;
 
   /// The customer of a KasiPool order sees the stage-by-stage timeline
   /// (placed, warehouse, KasiPool, ready for collection, collected). Packers
@@ -289,8 +295,10 @@ class TrackStatuses extends StatelessWidget {
             icon: Icons.close,
             isVisible: order.cancelledAt != null,
           ),
+          // Also shown when the customer is the order's Dispatcher/Packer too
+          // (Pack BUG-055): they still need to find their own PIN.
           if (isPoolOrder &&
-              privilage == OrderEditPrivilage.owner &&
+              (privilage == OrderEditPrivilage.owner || isMyOrder) &&
               order.id != null &&
               order.cancelledAt == null)
             MyCollectionPinCard(

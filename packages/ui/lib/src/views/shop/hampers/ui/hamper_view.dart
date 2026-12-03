@@ -119,7 +119,16 @@ class _HamperDetailsState extends State<_HamperDetails> {
   }
 
   Future<void> _addItemsToBasket(BuildContext context) async {
-    final products = hamper.items
+    // Free items are only free inside the hamper; in a basket they would be
+    // charged in full, so they are left out. Quantities are kept (hampers block, Pack BUG-066 to 075).
+    final paidItems = hamper.items.where((i) => !i.isFree).toList();
+    if (paidItems.isEmpty) {
+      context.snackBarError('Every item in this hamper is free with it, so '
+          'there is nothing to add to a basket.');
+      return;
+    }
+    final quantities = {for (final i in paidItems) i.productId: i.quantity};
+    final products = paidItems
         .map(
           (i) => Product(
             id: i.productId,
@@ -135,7 +144,8 @@ class _HamperDetailsState extends State<_HamperDetails> {
     // The dialog adds the products to the chosen basket itself.
     await showDialog<String>(
       context: context,
-      builder: (_) => BasketSelectionDialog(product: products),
+      builder: (_) =>
+          BasketSelectionDialog(product: products, quantities: quantities),
     );
   }
 

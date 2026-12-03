@@ -68,11 +68,7 @@ class OrderCard extends StatelessWidget {
                           // _cancelOrder();
                           final result = await context
                               .read<OrderRepository>()
-                              .updateOrderStatus(
-                                order.id!,
-                                OrderStatus
-                                    .cancelled, // Assuming "canceled" is a valid status in OrderStatus
-                              );
+                              .cancelUnpaidOrder(order.id!);
 
                           result.fold(
                             (exception) {

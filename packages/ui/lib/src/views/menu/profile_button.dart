@@ -18,8 +18,14 @@ class EditProfileButton extends StatelessWidget {
     required this.onPop,
     this.business,
     this.businessMode = false,
+    this.loading = false,
   });
   final Profile profile;
+
+  /// True while it is not yet known whether the Business profile is in use
+  /// (slow network). The profile is not opened then, because a business must
+  /// never open the editable personal profile (BUG-080).
+  final bool loading;
 
   /// True while the Business profile is active. Nothing personal (name,
   /// verification badge, personal referral code) is shown then, and the
@@ -56,6 +62,15 @@ class EditProfileButton extends StatelessWidget {
     return InkWell(
       splashColor: Colors.transparent,
       onTap: () {
+        if (loading) {
+          ScaffoldMessenger.of(context)
+            ..clearSnackBars()
+            ..showSnackBar(const SnackBar(
+              content: Text('Still loading your profile. Please try again '
+                  'in a moment.'),
+            ));
+          return;
+        }
         if (businessMode) {
           // The business profile is view-only: nothing on it can be edited.
           Navigator.of(context).push(

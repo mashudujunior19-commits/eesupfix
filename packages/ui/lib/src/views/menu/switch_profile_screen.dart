@@ -11,6 +11,7 @@ import 'package:ui/src/core/extensions/context_alerts_ext.dart';
 import 'package:ui/src/core/extensions/context_theme_ext.dart';
 import 'package:ui/app_route.gr.dart';
 import 'package:ui/src/views/auth/profile/bloc/profile_bloc.dart';
+import 'package:ui/src/views/shop/cart/bloc/cart_bloc.dart';
 
 /// Lets someone with an approved Get Involved application move between their
 /// Individual profile and their Business profile. The Business profile behaves
@@ -99,6 +100,11 @@ class _SwitchProfileScreenState extends State<SwitchProfileScreen> {
     // start again from Home, so no screen keeps the other profile's data.
     final bloc = context.read<ProfileBloc>();
     final router = context.router;
+    // The cart belongs to the profile it was filled in: never carry it over,
+    // or the business could place the individual's order and the reverse
+    // (BUG-078).
+    final cart = context.read<CartBloc>();
+    cart.add(CartCleared());
     final fresh = (await context.read<ProfileRepository>().fetchSessionProfile())
         .fold((l) => null, (r) => r);
     if (fresh != null) bloc.add(ProfileReloaded(fresh));

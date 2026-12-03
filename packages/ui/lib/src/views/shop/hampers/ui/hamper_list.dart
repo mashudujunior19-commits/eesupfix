@@ -43,12 +43,25 @@ class HampersList extends StatelessWidget {
             }
             if (state is HampersLoaded) {
               if (state.hampers.isEmpty) {
-                return FullScreenError(
-                  exception: EESUpException(
-                    message: 'No hampers right now. Check back soon, or '
-                        'browse the shop in the meantime.',
-                  ),
-                  isError: false,
+                // The builder stays reachable even with no ready-made hampers
+                // (hampers block, Pack BUG-066 to 075).
+                return Column(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: _BuilderEntry(),
+                    ),
+                    Expanded(
+                      child: FullScreenError(
+                        exception: EESUpException(
+                          message: 'No hampers right now. Check back soon, '
+                              'build your own, or browse the shop in the '
+                              'meantime.',
+                        ),
+                        isError: false,
+                      ),
+                    ),
+                  ],
                 );
               }
               return _HampersBody(hampers: state.hampers);
@@ -110,20 +123,9 @@ class _HampersBodyState extends State<_HampersBody> {
     final shown = browseHampers(widget.hampers, type: type, sort: _sort);
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child: Card(
-            margin: EdgeInsets.zero,
-            child: ListTile(
-              leading: const Icon(Icons.tune),
-              title: const Text('Build your own hamper'),
-              subtitle: const Text('Pick the items you want'),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const HamperBuilderPage()),
-              ),
-            ),
-          ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: _BuilderEntry(),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
@@ -197,6 +199,26 @@ class _HampersBodyState extends State<_HampersBody> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _BuilderEntry extends StatelessWidget {
+  const _BuilderEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(Icons.tune),
+        title: const Text('Build your own hamper'),
+        subtitle: const Text('Pick the items you want'),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const HamperBuilderPage()),
+        ),
+      ),
     );
   }
 }

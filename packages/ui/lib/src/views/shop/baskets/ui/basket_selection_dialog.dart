@@ -18,8 +18,12 @@ import 'package:flutter_iconly/flutter_iconly.dart';
 import 'package:ui/src/views/shop/baskets/bloc/basket_list_bloc.dart';
 
 class BasketSelectionDialog extends StatelessWidget {
-  const BasketSelectionDialog({super.key, required this.product});
+  const BasketSelectionDialog(
+      {super.key, required this.product, this.quantities = const {}});
   final List<Product> product;
+
+  /// How many of each product (by id) to add; anything missing is added once.
+  final Map<int, int> quantities;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,7 @@ class BasketSelectionDialog extends StatelessWidget {
                         basket: baskets[index],
                         // productId: product.first.id,
                         products: product,
+                        quantities: quantities,
                       ).animate().slideIn(index * 50),
                     ),
                   );
@@ -219,9 +224,14 @@ class _ProductPreview extends StatelessWidget {
 //   }
 
 class _BasketCard extends StatelessWidget {
-  const _BasketCard({required this.basket, required this.products});
+  const _BasketCard({
+    required this.basket,
+    required this.products,
+    this.quantities = const {},
+  });
   final Basket basket;
   final List<Product> products;
+  final Map<int, int> quantities;
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +244,8 @@ class _BasketCard extends StatelessWidget {
         final repo = context.read<ShoppingRepository>();
         String? error;
         for (final product in products) {
-          final result = await repo.addProductToBasket(basket.id, product.id);
+          final result = await repo.addProductToBasket(basket.id, product.id,
+              quantity: quantities[product.id] ?? 1);
           error ??= result.fold((l) => l.message, (_) => null);
         }
         if (!context.mounted) return;

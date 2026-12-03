@@ -1,5 +1,6 @@
 import 'package:data/eesupools/models/eesupool.dart';
 import 'package:data/eesupools/models/eesupool_type.dart';
+import 'package:ui/src/core/extensions/context_alerts_ext.dart';
 import 'package:ui/src/core/extensions/context_theme_ext.dart';
 import 'package:ui/src/core/extensions/sizedbox_ext.dart';
 import 'package:ui/src/core/widgets/eesup_form_field.dart';
@@ -11,6 +12,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:data/utils/double_ext.dart';
 import 'package:flutter_iconly/flutter_iconly.dart';
+
+/// A pool must have this many members before it can be listed publicly.
+const int _minPublicMembers = 25;
 
 class SettingsTab extends StatelessWidget {
   const SettingsTab({super.key, required this.pool});
@@ -75,6 +79,15 @@ class SettingsTab extends StatelessWidget {
               value: pool.isPublic,
               activeTrackColor: context.colorScheme.primary,
               onChanged: (bool value) {
+                if (value == true && (pool.numMembers ?? 0) < _minPublicMembers) {
+                  // A pool below the minimum cannot be found publicly, so
+                  // the switch would only mislead (BUG-022).
+                  context.snackBarWarning(
+                    'A KasiPool can be made public once it has at least '
+                    '$_minPublicMembers members. It has ${pool.numMembers ?? 0} now.',
+                  );
+                  return;
+                }
                 if (value == true) {
                   context.read<EESUpoolViewBloc>().add(
                         EESUpoolSettingsUpdated(

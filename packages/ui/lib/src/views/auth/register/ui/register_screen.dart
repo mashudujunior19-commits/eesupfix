@@ -31,6 +31,10 @@ class _RegisterScreenState extends State<RegisterScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
+  /// True from the moment the sign-up OTP is requested until the Welcome page
+  /// has been reached or the attempt ended.
+  bool _signUpInProgress = false;
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +55,10 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthBlocState>(
       listener: (context, state) {
-        if (state is Authenticated) {
+        // Verifying the sign-up OTP signs the person in. While registering,
+        // the Welcome page is shown first and its "Get Started" button goes
+        // Home, so do not jump past it (BUG-039).
+        if (state is Authenticated && !_signUpInProgress) {
           context.router.pushAll([const OverviewRoute()]);
         }
       },
@@ -120,6 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             }
 
             if (state.status == RegisterStatus.awaitingOtp) {
+              _signUpInProgress = true;
               context
                   .showBottomSheetDialog(
                 child: OtpAuthDialog(
@@ -147,7 +155,15 @@ class _RegisterScreenState extends State<RegisterScreen>
                       );
                   _tabController.animateTo(_tabController.index + 1);
                 } else if (value == false) {
+                  _signUpInProgress = false;
                   context.snackBarError('OTP verification failed');
+                } else {
+                  // Dismissed. If the code was accepted anyway, carry on Home
+                  // instead of leaving a signed-in person on the form.
+                  _signUpInProgress = false;
+                  if (context.read<AuthBloc>().state is Authenticated) {
+                    context.router.pushAll([const OverviewRoute()]);
+                  }
                 }
                 // null = dismissed, don't show error
               });

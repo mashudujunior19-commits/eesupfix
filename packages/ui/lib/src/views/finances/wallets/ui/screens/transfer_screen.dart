@@ -1,6 +1,9 @@
 // ignore_for_file: use_build_context_synchronously
 import 'package:auto_route/auto_route.dart';
+import 'package:data/auth/models/user_role.dart';
 import 'package:data/finance/models/kasilift_organisation.dart';
+import 'package:ui/src/views/auth/profile/bloc/profile_bloc.dart';
+import 'package:ui/src/views/finances/wallets/bloc/wallets_bloc.dart';
 import 'package:data/finance/models/wallet_rules.dart';
 import 'package:data/finance/repository/wallets_repository.dart';
 import 'package:ui/src/core/widgets/eesup_dropdown_form_field.dart';
@@ -94,14 +97,32 @@ class _TransferScreenState extends State<TransferScreen> {
   }
 
   Future<void> _fetchAvailableWallets() async {
-    final results = await context.read<WalletsRepository>().fetchWallets();
+    final repo = context.read<WalletsRepository>();
+    final profileState = context.read<ProfileBloc>().state;
+    final isVerified =
+        profileState is ProfileLoaded && profileState.profile.isVerified;
+    final isCorporate = profileState is ProfileLoaded &&
+        (profileState.profile.role == UserRole.Corporate ||
+            profileState.profile.role == UserRole.EESUpliftCorporate);
+    final results = await repo.fetchWallets();
+    final isKasiliftOrg = isCorporate && await repo.isKasiliftOrganisation();
+    final isNpo = isCorporate && await repo.isNpoCorporate();
+    if (!mounted) return;
     results.fold(
       (l) {
         context.snackBarError(l.message);
       },
       (wallets) {
         setState(() {
-          _availableWallets = wallets;
+          // Only wallets the person can see, and never the one the money is
+          // leaving (Pack BUG-073).
+          _availableWallets = visibleWalletsFor(
+            wallets,
+            isVerified: isVerified,
+            isCorporate: isCorporate,
+            isKasiliftOrg: isKasiliftOrg,
+            isNpo: isNpo,
+          ).where((w) => w.id != widget.wallet.id).toList();
         });
       },
     );

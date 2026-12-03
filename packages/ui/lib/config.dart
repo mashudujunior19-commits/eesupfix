@@ -66,11 +66,13 @@ class AppConfig {
     final getIt = GetIt.I;
     final supabaseClient = Supabase.instance.client;
 
-    if (!getIt.isRegistered(instance: SupabaseClient)) {
+    // Check by type. `isRegistered(instance: SupabaseClient)` compared against
+    // the Type object itself, so it never matched (BUG-004).
+    if (!getIt.isRegistered<SupabaseClient>()) {
       getIt.registerSingleton<SupabaseClient>(supabaseClient);
     }
 
-    if (!getIt.isRegistered(instance: Flavor)) {
+    if (!getIt.isRegistered<Flavor>()) {
       getIt.registerSingleton<Flavor>(environment);
     }
   }

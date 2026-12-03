@@ -42,7 +42,8 @@ abstract class ShoppingDataSource {
   Future<List<BasketProduct>> fetchBasketProducts(String basketId);
 
   ///Add product to basket
-  Future<bool> addProductToBasket(String basketId, int productId);
+  Future<bool> addProductToBasket(String basketId, int productId,
+      {int quantity = 1});
 
   ///Remove product from basket
   Future<bool> removeProductFromBasket(String basketId, int productId);

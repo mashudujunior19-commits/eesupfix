@@ -32,11 +32,13 @@ extension BasketRepository on ShoppingRepository {
   }
 
   Future<Either<EESUpException, bool>> addProductToBasket(
-      String basketId, int productId) async {
+      String basketId, int productId,
+      {int quantity = 1}) async {
     final result = await authRepository.executeFutureWithAuth((_) async {
       final baskets = await shoppingDataSrc.addProductToBasket(
         basketId,
         productId,
+        quantity: quantity,
       );
       return baskets;
     });

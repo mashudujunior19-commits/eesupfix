@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:data/finance/models/payment_method.dart';
 import 'package:data/orders/models/order.dart';
+import 'package:data/orders/repository/order_repository.dart';
 import 'package:ui/src/core/extensions/context_alerts_ext.dart';
 import 'package:ui/src/core/extensions/context_theme_ext.dart';
 import 'package:ui/src/core/extensions/sizedbox_ext.dart';
@@ -49,12 +50,12 @@ class SummaryStep extends StatelessWidget {
                 .then((value) {
               if (value == true) {
                 context.read<CheckoutBloc>().add(
-                      CheckoutFinished(state.order.id, true),
+                      CheckoutFinished(state.response.orderId, true),
                     );
               } else if (value == false) {
-                print(value);
+                _cancelUnpaidOrder(context, state.response.orderId);
                 context.read<CheckoutBloc>().add(
-                      CheckoutFinished(state.order.id, false),
+                      CheckoutFinished(state.response.orderId, false),
                     );
               }
               tabController.animateTo(tabController.index + 1);
@@ -70,6 +71,7 @@ class SummaryStep extends StatelessWidget {
             )
                 .then((value) {
               if (value == false) {
+                _cancelUnpaidOrder(context, state.response.orderId);
                 _restartCheckout(state.order, context);
               } else {
                 Navigator.of(context).pop(true);
@@ -154,6 +156,14 @@ class SummaryStep extends StatelessWidget {
         ],
       );
     });
+  }
+
+  /// A failed online payment must not leave the order stuck at "Pending"
+  /// (BUG-031): cancel it and release its unconfirmed wallet entries. The
+  /// server refuses when the payment actually went through.
+  void _cancelUnpaidOrder(BuildContext context, int? orderId) {
+    if (orderId == null) return;
+    context.read<OrderRepository>().cancelUnpaidOrder(orderId);
   }
 
   void _restartCheckout(Order order, BuildContext context) {
